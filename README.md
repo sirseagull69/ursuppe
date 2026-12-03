@@ -53,6 +53,10 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 | `tools/run.js` | Versuche ohne Bild |
 | `tools/test.js` | Prüft Wiederholbarkeit, Abzweigen, Testkammer und Bewohnbarkeit |
 
+## Laborbuch
+
+Beobachtungen, offene Fragen und Ideen für Versuche stehen in `NOTIZEN.md`.
+
 ## Geplant
 
 1. Nester und feste Reviere
