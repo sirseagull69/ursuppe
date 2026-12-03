@@ -12,7 +12,7 @@
 <div class="wrap">
 <header>
   <h1>URSUPPE <span>LABOR</span></h1>
-  <div class="chips"><span>Tag <b id="cTag">1</b></span><span><b id="cN">0</b> Wesen</span><span><b id="cCarn">0</b> Jäger</span><span>Gen <b id="cGen">1</b></span><span>Start <b id="cSeed">1</b></span></div>
+  <div class="chips"><span>Tag <b id="cTag">1</b></span><span><b id="cN">0</b> Wesen</span><span><b id="cArt">1</b> Arten</span><span><b id="cCarn">0</b> Jäger</span><span>Gen <b id="cGen">1</b></span><span><b id="cZeit">Frühling</b></span><span>Wetter <b id="cWx">ruhig</b></span></div>
 </header>
 
 <div class="main">
@@ -30,6 +30,9 @@
       <div class="seg" role="group" aria-label="Tempo">
         <button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="4" aria-pressed="false">4×</button><button type="button" data-sp="16" aria-pressed="false">16×</button><button type="button" data-sp="0" aria-pressed="false">MAX</button>
       </div>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button type="button" id="bZoomOut" aria-label="Herauszoomen">−</button><button type="button" id="bZoomIn" aria-label="Hineinzoomen">+</button>
+      </div>
     </div>
     <div class="bar">
       <button class="btn" id="bFork" type="button">KONTROLLWELT ABZWEIGEN</button>
@@ -43,7 +46,7 @@
       <button class="btn" id="bNeuX" type="button">ABBRECHEN</button>
       <p class="hint">Gleiche Startnummer ergibt exakt dieselbe Welt und denselben Verlauf. Die jetzige Welt geht verloren, außer du frierst vorher eine Probe ein.</p>
     </form>
-    <p class="hint" id="msg">Wesen antippen: beobachten. Wiese in der Versuchswelt antippen: Beeren streuen (das ist ein Eingriff).</p>
+    <p class="hint" id="msg">Wesen antippen: beobachten. Wiese in der Versuchswelt antippen: Beeren streuen. Mit + kommst du näher ran, die Kamera folgt dem beobachteten Wesen.</p>
 
     <section class="box" aria-labelledby="hB">
       <h2 id="hB">VERSUCHSBEDINGUNGEN</h2>
@@ -52,8 +55,19 @@
         <label for="rMut">Mutationen</label><input id="rMut" type="range" min="0" max="3" step="0.25" value="1"><output id="oMut" for="rMut">1×</output>
         <label for="rCost">Energieverbrauch</label><input id="rCost" type="range" min="0.5" max="2" step="0.25" value="1"><output id="oCost" for="rCost">1×</output>
       </div>
-      <label class="check" for="rHunt"><input id="rHunt" type="checkbox" checked> Wesen können einander angreifen</label>
-      <p class="hint">Gilt nur für die Versuchswelt. Zweige vorher eine Kontrollwelt ab, dann siehst du den Unterschied.</p>
+      <div class="checks">
+        <label class="check" for="rHunt"><input id="rHunt" type="checkbox" checked> Angriffe möglich</label>
+        <label class="check" for="rSex"><input id="rSex" type="checkbox" checked> Zwei Eltern</label>
+        <label class="check" for="rLearn"><input id="rLearn" type="checkbox" checked> Lernen im Leben</label>
+        <label class="check" for="rSeasons"><input id="rSeasons" type="checkbox" checked> Jahreszeiten</label>
+        <label class="check" for="rWeather"><input id="rWeather" type="checkbox" checked> Wetter</label>
+        <label class="check" for="rKata"><input id="rKata" type="checkbox" checked> Zufällige Katastrophen</label>
+      </div>
+      <h2>KATASTROPHE AUSLÖSEN</h2>
+      <div class="bar" id="kata">
+        <button class="btn small" type="button" data-k="feuer">FEUER</button><button class="btn small" type="button" data-k="seuche">SEUCHE</button><button class="btn small" type="button" data-k="kaelte">KÄLTE</button><button class="btn small" type="button" data-k="duerre">DÜRRE</button><button class="btn small" type="button" data-k="meteor">METEOR</button>
+      </div>
+      <p class="hint">Alles hier gilt nur für die Versuchswelt. Zweige vorher eine Kontrollwelt ab, dann siehst du den Unterschied.</p>
     </section>
   </div>
 
@@ -61,18 +75,33 @@
     <section class="box" aria-labelledby="hW">
       <h2 id="hW">BEOBACHTETES WESEN</h2>
       <div id="card"></div>
-      <canvas id="brain" width="336" height="250" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, leuchtende Linien sind gerade aktiv"></canvas>
+      <div class="bar" id="cardBtns" hidden>
+        <button class="btn small" id="bAkte" type="button">AKTE ANLEGEN</button>
+        <button class="btn small" id="bTest" type="button">IN DIE TESTKAMMER</button>
+      </div>
+      <canvas id="brain" width="336" height="330" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, leuchtende Linien sind gerade aktiv"></canvas>
       <div class="legend"><span><i style="background:#ffcf4a"></i>regt an</span><span><i style="background:#6fb3ff"></i>bremst</span></div>
     </section>
     <section class="box" aria-labelledby="hD">
       <h2 id="hD">MESSDATEN</h2>
-      <canvas id="chart" width="336" height="90" aria-label="Verlauf der Bevölkerung"></canvas>
+      <label class="pick" for="metric">Kurve zeigt
+        <select id="metric">
+          <option value="wesen">Wesen</option><option value="jaeger">Jäger</option><option value="arten">Arten</option><option value="koennen">Können in der Testkammer</option>
+          <option value="groesse">Ø Größe</option><option value="tempo">Ø Tempo</option><option value="sicht">Ø Sicht</option><option value="lebensdauer">Ø Lebensdauer</option>
+          <option value="fleischanteil">Ø Fleischanteil</option><option value="gehirn">Ø Gehirnzellen</option><option value="lernen">Ø Lernfähigkeit</option>
+        </select>
+      </label>
+      <canvas id="chart" width="336" height="90" aria-label="Verlauf der gewählten Messgröße"></canvas>
       <div class="legend" id="chartLegend"></div>
       <table class="cmp" id="cmp"></table>
       <div class="rules"><span>Veränderung</span><div class="meter"><i class="e" id="nov" style="width:0%"></i></div><span id="novT" class="sub"></span></div>
       <div class="clans" id="clans"></div>
       <div class="bar"><button class="btn" id="bCsv" type="button">MESSDATEN KOPIEREN</button></div>
       <textarea id="csvOut" hidden readonly rows="4" aria-label="Messdaten als Tabelle"></textarea>
+    </section>
+    <section class="box" aria-labelledby="hA">
+      <h2 id="hA">AKTEN</h2>
+      <ul class="proben" id="akten"></ul>
     </section>
     <section class="box" aria-labelledby="hP">
       <h2 id="hP">EINGEFRORENE PROBEN</h2>

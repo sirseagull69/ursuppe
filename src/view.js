@@ -16,13 +16,15 @@ function shared(){if(SP)return SP;const tree=k=>{const c=mk(15,19),x=c.getContex
   SP={tree:[tree(0),tree(1)],bush:blob(9,7,['#2a6b3a','#398748','#58a85a'],21),rock:blob(7,5,['#6f6b66','#959089','#b9b4ab'],5)};return SP}
 
 function createView(canvas){
-  const cx=canvas.getContext('2d');cx.imageSmoothingEnabled=false;
+  const out=canvas.getContext('2d');out.imageSmoothingEnabled=false;
+  /* Gezeichnet wird die ganze Welt in einen Puffer, auf das Canvas kommt der Ausschnitt der Kamera */
+  let buf=mk(8,8),cx=buf.getContext('2d'),zoom=1,cam={x:128,y:80},follow=true;
   let world=null,bg=null,deco=[],shim=[],flies=[];const sprites=new Map();
   function sprite(c){let s=sprites.get(c.id);if(s)return s;const h=Math.round(c.g.hue),car=c.g.diet>=.5;
     const pal={o:`hsl(${h} 35% 18%)`,O:`hsl(${h} ${car?70:62}% ${car?52:64}%)`,k:'#1c1410',w:`hsl(${h} 60% 86%)`,y:'#ffe14d',f:'#ffffff'};
     s=[art(car?CARN:HERB,pal,false),art(car?CARN:HERB,pal,true)];sprites.set(c.id,s);return s}
   function setWorld(w){
-    world=w;const W=w.W,H=w.H,hm=w.hm,sx=w.S.map[0],sp=shared();canvas.width=W;canvas.height=H;cx.imageSmoothingEnabled=false;
+    world=w;const W=w.W,H=w.H,hm=w.hm,sx=w.S.map[0],sp=shared();canvas.width=W;canvas.height=H;out.imageSmoothingEnabled=false;buf=mk(W,H);cx=buf.getContext('2d');cx.imageSmoothingEnabled=false;cam={x:W/2,y:H/2};
     bg=mk(W,H);const b=bg.getContext('2d'),im=b.createImageData(W,H);shim=[];deco=[];sprites.clear();
     const C={d:[38,84,128],w:[58,116,166],s:[104,172,196],a:[232,214,160],g1:[92,158,74],g2:[108,176,86],g3:[130,194,100]};
     const v=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),q=yf*yf*(3-2*yf);return(hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-q)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*q};
@@ -48,15 +50,27 @@ function createView(canvas){
         cx.drawImage(s[Math.cos(c.a)<0?1:0],x,y,w,h);
         if(c.hit>0){cx.fillStyle='#fff';cx.fillRect(x+w,y-5,3,5);cx.fillStyle='#d9483b';cx.fillRect(x+w+1,y-4,1,2);cx.fillRect(x+w+1,y-1,1,1)}
         else if(c.ate>0){cx.fillStyle='#ff5c93';cx.fillRect(x+w,y-3,1,2);cx.fillRect(x+w+2,y-3,1,2);cx.fillRect(x+w+1,y-2,1,2)}
+        if(c.call){cx.fillStyle=c.call>0?'#fff7a8':'#9ad0ff';cx.fillRect(x-2,y-2,1,2);cx.fillRect(x-4,y-3,1,4);cx.fillRect(x-6,y-4,1,6)}
         if(c.fresh>0){cx.fillStyle='#fff7a8';cx.fillRect(x-1,y-2,1,1);cx.fillRect(x+w,y+1,1,1);cx.fillRect(x+(w>>1),y-3,1,1)}
         if(sel&&c.id===sel.id){cx.fillStyle='#ffcf4a';const X=x-2,Y=y-2,X2=x+w+1,Y2=Math.round(c.y)+1;cx.fillRect(X,Y,3,1);cx.fillRect(X,Y,1,3);cx.fillRect(X2-2,Y,3,1);cx.fillRect(X2,Y,1,3);cx.fillRect(X,Y2,3,1);cx.fillRect(X,Y2-2,1,3);cx.fillRect(X2-2,Y2,3,1);cx.fillRect(X2,Y2-2,1,3)}}})}
     list.sort((a,b)=>a.y-b.y);for(const o of list)o.d();
+    for(const f of S.fx){const k=clamp(f.t/2.5,0,1);cx.fillStyle=f.k==='meteor'?`rgba(255,255,255,${k*.8})`:`rgba(255,130,40,${k*.55})`;cx.beginPath();cx.arc(f.x,f.y,f.r*(1.05-k*.4),0,TAU);cx.fill();cx.fillStyle=`rgba(255,225,90,${k*.6})`;cx.beginPath();cx.arc(f.x,f.y,f.r*.45*(1.2-k),0,TAU);cx.fill()}
+    const ss=S.cfg.seasons?Math.sin(TAU*((S.t/world.DAY/world.YEAR)%1)):0,wx=S.wx.k;
+    if(ss<-.05){cx.fillStyle=`rgba(232,242,255,${-ss*.24})`;cx.fillRect(0,0,W,H)}
+    if(wx==='duerre'){cx.fillStyle='rgba(214,170,60,.13)';cx.fillRect(0,0,W,H)}
+    if(wx==='regen'){cx.fillStyle='rgba(205,228,255,.6)';for(let i=0;i<70;i++)cx.fillRect((i*37+t*70)%W|0,(i*53+t*260)%H|0,1,3)}
+    if(wx==='kaelte'){cx.fillStyle='rgba(200,225,255,.12)';cx.fillRect(0,0,W,H);cx.fillStyle='#ffffff';for(let i=0;i<60;i++)cx.fillRect((i*41+Math.sin(t+i)*6)%W|0,(i*67+t*38)%H|0,1,1)}
     if(night){const n=clamp(Math.sin(S.t/world.DAY*TAU-1.6)*.9-.15,0,1)*.5;
       if(n>.01){cx.fillStyle=`rgba(18,22,70,${n})`;cx.fillRect(0,0,W,H);if(n>.2)for(const f of flies){f.p+=.016;f.x+=Math.cos(f.p*.7)*.15;f.y+=Math.sin(f.p*.9)*.12;if(Math.sin(f.p*3)>0){cx.fillStyle='#fff7a8';cx.fillRect(f.x|0,f.y|0,1,1)}}}}
     if(sprites.size>700){const alive=new Set(S.cr.map(c=>c.id));for(const k of sprites.keys())if(!alive.has(k))sprites.delete(k)}
+    if(zoom>1&&follow&&sel){const c=S.cr.find(c=>c.id===sel.id);if(c){cam.x+=(c.x-cam.x)*.12;cam.y+=(c.y-cam.y)*.12}}
+    const vw=W/zoom,vh=H/zoom;cam.x=clamp(cam.x,vw/2,W-vw/2);cam.y=clamp(cam.y,vh/2,H-vh/2);
+    out.drawImage(buf,Math.round(cam.x-vw/2),Math.round(cam.y-vh/2),vw,vh,0,0,W,H);
   }
-  function pick(ev){const r=canvas.getBoundingClientRect(),bw=parseFloat(getComputedStyle(canvas).borderLeftWidth)||0,x=(ev.clientX-r.left-bw)/(r.width-2*bw)*world.W,y=(ev.clientY-r.top-bw)/(r.height-2*bw)*world.H;
-    let best=null,bd=100;for(const c of world.S.cr){const d=(c.x-x)**2+(c.y-4-y)**2;if(d<bd){bd=d;best=c}}return{x,y,creature:best}}
-  return{setWorld,draw,pick,get world(){return world}}}
+  function setZoom(z){zoom=clamp(z,1,4);follow=true;if(zoom===1&&world)cam={x:world.W/2,y:world.H/2}}
+  function pan(dx,dy){if(zoom===1)return;const r=canvas.getBoundingClientRect();cam.x-=dx/r.width*world.W/zoom;cam.y-=dy/r.height*world.H/zoom;follow=false}
+  function pick(ev){const r=canvas.getBoundingClientRect(),bw=parseFloat(getComputedStyle(canvas).borderLeftWidth)||0,vw=world.W/zoom,vh=world.H/zoom,x=Math.round(cam.x-vw/2)+(ev.clientX-r.left-bw)/(r.width-2*bw)*vw,y=Math.round(cam.y-vh/2)+(ev.clientY-r.top-bw)/(r.height-2*bw)*vh;
+    follow=true;let best=null,bd=100/zoom+20;for(const c of world.S.cr){const d=(c.x-x)**2+(c.y-4-y)**2;if(d<bd){bd=d;best=c}}return{x,y,creature:best}}
+  return{setWorld,draw,pick,setZoom,pan,get zoom(){return zoom},get world(){return world}}}
 root.UrsuppeView={createView};
 })(self);

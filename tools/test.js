@@ -21,4 +21,10 @@ check('Speichern und Laden ändert nichts',viaJson.digest()===a.digest());
 
 const k=a.fork();a.setCfg('regrow',.5);run(a,6000);run(k,6000);
 check('geänderte Bedingung führt zu anderem Verlauf',k.digest()!==a.digest(),'Versuch '+a.stats().n+' Wesen, Kontrolle '+k.stats().n);
+const g=k.S.cr[0].g,t1=k.ability(g),before=k.digest(),t2=k.ability(g);
+check('Testkammer ist wiederholbar und verändert die Welt nicht',t1===t2&&k.digest()===before,t1+' von 10 Beeren');
+const z=U.createWorld({seed:11});run(z,3000);const y=z.fork();z.katastrophe('feuer');run(z,3000);run(y,3000);
+check('Katastrophe wirkt nur in der Welt, in der sie ausgelöst wird',z.digest()!==y.digest());
+const lang=U.createWorld({seed:5});while(lang.stats().day<120)lang.step(1/30);const ls=lang.stats();
+check('Welt bleibt über 120 Tage bewohnt',ls.n>=12&&ls.maxGen>20,ls.n+' Wesen, Generation '+ls.maxGen+', '+ls.arten+' Arten');
 console.log(ok?'\nAlles in Ordnung.':'\nEs gibt Fehler.');process.exit(ok?0:1);
