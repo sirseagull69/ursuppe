@@ -3,11 +3,11 @@
    Gleiche Startnummer + gleiche Bedingungen = exakt derselbe Verlauf. Läuft im Browser und in Node. */
 (function(root){
 const W=256,H=160,NI=22,NO=6,CAP=220,DAY=60,YEAR=16,LR=.4,TAU=Math.PI*2;
-const DEFAULTS={seed:1,instinct:true,start:40,bushes:52,regrow:1,mut:1,cost:1,hunt:true,sex:true,learn:true,seasons:true,weather:true,kata:true};
+const DEFAULTS={seed:1,instinct:true,start:40,bushes:72,regrow:1,mut:1,cost:1,hunt:true,sex:true,learn:true,seasons:true,weather:true,kata:true};
 const RANGE={size:[.6,1.6],speed:[.5,1.7],sight:[.3,1.6],diet:[0,1],life:[.5,3],lern:[0,1]};
 const N1=['Bru','Mi','Hil','Fen','Ka','Lo','Ru','Ta','Ni','Pip','Mo','Wim','Zu','Eli','Os','Ju','Fri','Gre','Ha','Ole'];
 const N2=['no','ra','de','ni','li','bo','ka','mo','sel','da','tz','x','la','rik','ne','to'];
-const COLS=['t','tag','wesen','jaeger','arten','geburten','geklont','verhungert','alter','gefressen','katastrophe','groesse','tempo','sicht','fleischanteil','gehirn','lebensdauer','lernen','koennen'];
+const COLS=['t','tag','wesen','jaeger','arten','geburten','geklont','verhungert','alter','gefressen','katastrophe','groesse','tempo','sicht','fleischanteil','gehirn','lebensdauer','lernen','koennen','flucht','hindernis'];
 /* Sinne (Eingänge) und Entscheidungen (Ausgänge) des Gehirns, in dieser Reihenfolge */
 const IN=['Beere voraus','Beere seitlich','Beere nah','Fleisch voraus','Fleisch seitlich','Fleisch nah','Wesen voraus','Wesen seitlich','Wesen nah','größer als ich','frisst Fleisch','ähnlich wie ich','verwandt','Energie','Hindernis','','Gedächtnis','hoher Ruf','tiefer Ruf','Ruf seitlich','Jahreszeit','mein Alter'];
 const OUT=['Drehen','Laufen','Beißen','Merken','Paaren','Rufen'];
@@ -30,7 +30,7 @@ function createWorld(cfg,saved){
   const isLand=(x,y)=>x>3&&y>5&&x<W-3&&y<H-2&&hm[(x|0)+(y|0)*W]>.485;
   function log(text){S.log.unshift({d:day(),text});if(S.log.length>80)S.log.length=80}
   function fillMap(){
-    if(S.cfg.scenario){for(let y=0;y<H;y++)for(let x=0;x<W;x++)hm[x+y*W]=x>20&&x<W-20&&y>16&&y<H-12?.6:.3;return .6}
+    if(S.cfg.scenario){const wall=S.cfg.scenario.kind==='hindernis';for(let y=0;y<H;y++)for(let x=0;x<W;x++)hm[x+y*W]=x>20&&x<W-20&&y>16&&y<H-12&&!(wall&&x>=124&&x<=130&&y>=56&&y<=104)?.6:.3;return .6}
     const[sx,sy]=S.map;let land=0;
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ex=Math.abs(x/W-.5)*2,ey=Math.abs(y/H-.5)*2,h=fbm(x*.021+sx,y*.03+sy)-Math.pow(Math.max(ex,ey),5)*.25;hm[x+y*W]=h;if(h>.505)land++}
     return land/(W*H)}
@@ -63,7 +63,8 @@ function createWorld(cfg,saved){
   function make(g,x,y,mo,fa){
     const c=runtime({id:S.nextId++,name:name(),clan:mo?mo.clan:null,gen:mo?Math.max(mo.gen,fa?fa.gen:0)+1:1,g,x,y,a:rnd(TAU),e:0,age:0,life:160*g.life*rnd(.9,1.1),cd:0,rcd:6*g.life,kids:0,kills:0,eaten:0,learned:0,ph:0,v:0,hit:0,ate:0,fresh:0,call:0,grow:mo?0:1,
       mid:mo?mo.id:0,fid:fa?fa.id:0,pname:mo?(fa?mo.name+' und '+fa.name:mo.name):'',marks:[],mem:0,act:''});
-    if(mo)for(const m of mo.marks)c.marks.push(m);if(fa)for(const m of fa.marks)if(!c.marks.includes(m))c.marks.push(m);
+    for(const p of[mo,fa])if(p)for(const m of p.marks){const e=c.marks.find(q=>q.id===m.id);if(e)e.d=Math.min(e.d,m.d+1);else c.marks.push({id:m.id,d:m.d+1})}
+    for(const m of c.marks){const ak=S.akten.find(a=>a.id===m.id);if(ak)ak.geb[m.d]=(ak.geb[m.d]||0)+1}
     if(!c.clan)c.clan=c.name;c.e=maxE(g)*.6;
     const cl=S.clans[c.clan]||(S.clans[c.clan]={n:0,peak:0,dom:false,hue:g.hue});cl.n++;if(cl.n>cl.peak)cl.peak=cl.n;
     if(c.gen>S.rec.gen){S.rec.gen=c.gen;if([5,10,25,50,100,200,400,800,1600].includes(c.gen))log('Generation '+c.gen+' erreicht: '+c.name+' aus der Sippe '+c.clan)}
@@ -71,7 +72,7 @@ function createWorld(cfg,saved){
     if(g.diet>=.5&&!S.rec.carn){S.rec.carn=true;log('Erster Fleischfresser geboren: '+c.name)}
     S.cr.push(c);return c}
   function die(c,why,by){
-    if(c.dead)return;c.dead=true;const cl=S.clans[c.clan];if(cl)cl.n--;S.cnt[why]++;S.dead++;S.score=c.eaten;
+    if(c.dead)return;c.dead=true;const cl=S.clans[c.clan];if(cl)cl.n--;S.cnt[why]++;S.dead++;if(!c.bot){S.score=c.eaten;S.deathT=S.t}
     S.meat.push({x:c.x,y:c.y,e:maxE(c.g)*(by?.5:.25),t:45});
     const ak=S.akten.find(a=>a.id===c.id);if(ak){ak.tod=why;ak.tage=Math.round(c.age/LR/DAY*10)/10;ak.kids=c.kids}
     if(why==='alter'&&c.age>S.rec.old+20){S.rec.old=c.age;log(c.name+' stirbt als bisher ältestes Wesen mit '+Math.round(c.age/LR/DAY)+' Tagen')}
@@ -137,6 +138,7 @@ function createWorld(cfg,saved){
       const Hd=c.hid,O=c.out,h=g.h,w1=c.w1,w2=c.w2;
       for(let j=0;j<h;j++){let s=g.b1[j];const o=j*NI;for(let i=0;i<NI;i++)s+=w1[o+i]*I[i];Hd[j]=Math.tanh(s)}
       for(let k=0;k<NO;k++){let s=g.b2[k];for(let j=0;j<h;j++)s+=w2[j*NO+k]*Hd[j];O[k]=Math.tanh(s)}
+      if(c.bot){/* Prüf-Jäger der Testkammer: läuft stur auf das nächste Wesen zu und beißt */const ziel=S.cr.find(q=>!q.bot&&!q.dead);if(ziel)c.a=Math.atan2(ziel.y-c.y,ziel.x-c.x);O[0]=0;O[1]=1;O[2]=1;O[3]=0;O[4]=-1;O[5]=0;c.e=me}
       c.mem=O[3];c.a+=O[0]*4*dt;c.call=Math.abs(O[5])>.3?O[5]:0;
       if(c.grow<1)c.grow=Math.min(1,c.grow+L/8);c.r=3.5*g.size*(.55+.45*c.grow);
       const vq=(O[1]+1)/2*g.speed,v=vq*22;c.v=v;
@@ -180,11 +182,16 @@ function createWorld(cfg,saved){
   /* Arten zählen: Wesen, die sich miteinander paaren könnten, bilden eine Gruppe. Gezählt werden Gruppen ab 3 Wesen. */
   function species(){const reps=[];for(const c of S.cr){let f=null;for(const r of reps)if(dist(c.g,r.g)<1){f=r;break}if(f)f.n++;else reps.push({g:c.g,n:1})}return reps.filter(r=>r.n>=3).length}
   /* Testkammer: ein Wesen allein in einer genormten Arena mit 10 Beeren. Ergebnis: wie viele es in fester Zeit findet. Verändert diese Welt nicht. */
-  function ability(g){let sum=0;for(let k=0;k<2;k++){const w=createWorld({scenario:{g:copyG(g),layout:k}});for(let i=0;i<1500;i++)w.step(1/30);sum+=w.S.cr.length?w.S.cr[0].eaten:w.S.score}return sum/2}
+  function ability(g,kurz){
+    const run=(kind,layout,steps)=>{const w=createWorld({scenario:{g:copyG(g),layout,kind}});for(let i=0;i<steps;i++)w.step(1/30);const c=w.S.cr.find(c=>!c.bot);return{w,c}};
+    let futter=0;const nl=kurz?1:2;for(let k=0;k<nl;k++){const r=run('futter',k,1500);futter+=r.c?r.c.eaten:r.w.S.score}futter/=nl;
+    const h=run('hindernis',0,1500),hindernis=(h.c?h.c.eaten:h.w.S.score)/3*10;
+    const f=run('flucht',0,1350),flucht=f.c?10:Math.min(10,f.w.S.deathT/45*10);
+    return{futter,flucht,hindernis}}
   function sample(){
     const st=stats(),a=st.avg,n=st.n,k=S.cnt,r4=v=>Math.round(v*1e4)/1e4;S.arten=species();
-    S.testT--;if(S.testT<=0&&n){S.testT=5;let s=0;const m=Math.min(6,n);for(let i=0;i<m;i++)s+=ability(S.cr[(rng()*n)|0].g);S.koennen=s/m}
-    S.data.push([Math.round(S.t),st.day,n,st.carn,S.arten,k.geburt,k.klon,k.verhungert,k.alter,k.gefressen,k.katastrophe,r4(a.size),r4(a.speed),r4(a.sight),r4(a.diet),r4(a.h),r4(a.life),r4(a.lern),r4(S.koennen)]);
+    S.testT--;if(S.testT<=0&&n){S.testT=5;let s=0,fl=0,hi=0;const m=Math.min(4,n);for(let i=0;i<m;i++){const a=ability(S.cr[(rng()*n)|0].g,true);s+=a.futter;fl+=a.flucht;hi+=a.hindernis}S.koennen=s/m;S.flucht=fl/m;S.hindernis=hi/m}
+    S.data.push([Math.round(S.t),st.day,n,st.carn,S.arten,k.geburt,k.klon,k.verhungert,k.alter,k.gefressen,k.katastrophe,r4(a.size),r4(a.speed),r4(a.sight),r4(a.diet),r4(a.h),r4(a.life),r4(a.lern),r4(S.koennen),r4(S.flucht),r4(S.hindernis)]);
     S.cnt={geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0};
     if(S.data.length>3000)S.data=S.data.filter((_,i)=>i%2===1);
     if(S.arten>S.rec.arten){S.rec.arten=S.arten;if(S.arten>1)log(S.arten+' Arten leben nebeneinander')}
@@ -194,14 +201,15 @@ function createWorld(cfg,saved){
   function stats(){const n=S.cr.length,a={size:0,speed:0,sight:0,diet:0,h:0,life:0,lern:0};let carn=0,maxGen=0;
     for(const c of S.cr){for(const k in a)a[k]+=c.g[k];if(c.g.diet>=.5)carn++;if(c.gen>maxGen)maxGen=c.gen}
     if(n)for(const k in a)a[k]/=n;const yp=(S.t/DAY/YEAR)%1;
-    return{n,carn,maxGen,avg:a,day:day(),arten:S.arten,koennen:S.koennen,wetter:WETTER[S.wx.k],jahreszeit:S.cfg.seasons?['Frühling','Sommer','Herbst','Winter'][Math.floor(((yp+.875)%1)*4)]:'keine',jahr:Math.floor(S.t/DAY/YEAR)+1}}
+    return{n,carn,maxGen,avg:a,day:day(),arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,wetter:WETTER[S.wx.k],jahreszeit:S.cfg.seasons?['Frühling','Sommer','Herbst','Winter'][Math.floor(((yp+.875)%1)*4)]:'keine',jahr:Math.floor(S.t/DAY/YEAR)+1}}
   function drop(x,y){if(!isLand(x,y))return false;S.bush.push({x,y,n:4,t:0,tmp:true});return true}
   function setCfg(k,v,label){if(S.cfg[k]===v)return;S.cfg[k]=v;if(label)log('Eingriff: '+label)}
   /* Akte: ein Wesen markieren und seine Nachfahren verfolgen */
-  function mark(id){const c=S.cr.find(c=>c.id===id);if(!c||S.akten.some(a=>a.id===id))return false;if(S.akten.length>=6)S.akten.shift();S.akten.push({id,name:c.name,clan:c.clan,d:day(),tod:'',tage:0,kids:0});c.marks.push(id);return true}
-  function akten(){return S.akten.map(a=>{let nach=0,lebt=false;for(const c of S.cr){if(c.id===a.id)lebt=true;else if(c.marks.includes(a.id))nach++}return Object.assign({},a,{lebt,nach})})}
+  function mark(id){const c=S.cr.find(c=>c.id===id);if(!c||S.akten.some(a=>a.id===id))return false;if(S.akten.length>=6)S.akten.shift();S.akten.push({id,name:c.name,clan:c.clan,d:day(),tod:'',tage:0,kids:0,geb:[]});c.marks.push({id,d:0});return true}
+  function akten(){return S.akten.map(a=>{let nach=0,lebt=false;const leb=[];for(const c of S.cr){if(c.id===a.id){lebt=true;continue}const m=c.marks.find(q=>q.id===a.id);if(m){nach++;leb[m.d]=(leb[m.d]||0)+1}}
+    const gens=[];for(let d=1;d<Math.max(a.geb.length,leb.length);d++)gens.push({d,geb:a.geb[d]||0,lebt:leb[d]||0});return Object.assign({},a,{lebt,nach,gens})})}
   function serialize(){
-    return{v:3,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,kday:S.kday,wx:S.wx,fx:S.fx,arten:S.arten,koennen:S.koennen,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
+    return{v:3,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,kday:S.kday,wx:S.wx,fx:S.fx,arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
       cr:S.cr.map(c=>{const o={id:c.id,name:c.name,clan:c.clan,gen:c.gen,g:c.g,x:c.x,y:c.y,a:c.a,e:c.e,age:c.age,life:c.life,cd:c.cd,rcd:c.rcd,kids:c.kids,kills:c.kills,eaten:c.eaten,learned:c.learned,ph:c.ph,v:c.v,hit:c.hit,ate:c.ate,fresh:c.fresh,call:c.call,grow:c.grow,mid:c.mid,fid:c.fid,pname:c.pname,marks:c.marks,mem:c.mem,act:c.act,o4:c.out[4]};
         if(c.w1!==c.g.w1){o.w1=c.w1;o.w2=c.w2}return o})}}
   function csv(){return COLS.join(';')+'\n'+S.data.map(r=>r.join(';')).join('\n')}
@@ -210,16 +218,20 @@ function createWorld(cfg,saved){
   if(saved){
     if(saved.v!==3||!saved.cr||!saved.map)throw new Error('Speicherstand aus einer älteren Version, er lässt sich nicht laden');
     const d=JSON.parse(JSON.stringify(saved));
-    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,kday:d.kday,wx:d.wx,fx:d.fx,arten:d.arten,koennen:d.koennen,akten:d.akten,score:d.score,dead:0};
+    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,kday:d.kday,wx:d.wx,fx:d.fx,arten:d.arten,koennen:d.koennen,flucht:d.flucht||0,hindernis:d.hindernis||0,akten:d.akten,score:d.score,deathT:0,dead:0};
+    for(const a of S.akten)if(!a.geb)a.geb=[];for(const o of d.cr)o.marks=(o.marks||[]).map(m=>typeof m==='number'?{id:m,d:1}:m);
     rng.set(d.rng);fillMap();for(const o of d.cr){const c=runtime(o);c.out[4]=o.o4||0;delete c.o4;S.cr.push(c)}
   }else{
     const c=Object.assign({},DEFAULTS,cfg);rng.set(c.seed);
-    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],arten:1,koennen:0,akten:[],score:0,dead:0};
+    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],arten:1,koennen:0,flucht:0,hindernis:0,akten:[],score:0,deathT:0,dead:0};
     if(c.scenario){
       /* Testkammer: flache Arena, 10 Beeren an festen Plätzen, ein einzelnes Wesen, keine Fortpflanzung */
-      Object.assign(c,{seed:99+c.scenario.layout,sex:false,seasons:false,weather:false,kata:false,learn:false,noBreed:true,regrow:0,cost:.5,hunt:false});rng.set(c.seed);fillMap();
-      for(let i=0;i<10;i++){const a=i/10*TAU+c.scenario.layout*.31,r=28+(i%3)*18;S.bush.push({x:W/2+Math.cos(a)*r*1.5,y:H/2+Math.sin(a)*r*.8,n:1,t:1e9})}
-      const t=make(c.scenario.g,W/2,H/2,null,null);t.a=0;t.e=maxE(t.g);t.life=1e9;
+      const kind=c.scenario.kind||'futter';
+      Object.assign(c,{seed:99+c.scenario.layout,sex:false,seasons:false,weather:false,kata:false,learn:false,noBreed:true,regrow:0,cost:.5,hunt:kind==='flucht'});rng.set(c.seed);fillMap();
+      if(kind==='hindernis'){for(const[x,y]of[[146,80],[152,70],[152,90]])S.bush.push({x,y,n:1,t:1e9})}
+      else for(let i=0;i<10;i++){const a=i/10*TAU+c.scenario.layout*.31,r=28+(i%3)*18;S.bush.push({x:W/2+Math.cos(a)*r*1.5,y:H/2+Math.sin(a)*r*.8,n:1,t:1e9})}
+      const t=make(c.scenario.g,kind==='hindernis'?108:W/2,H/2,null,null);t.a=0;t.e=maxE(t.g);t.life=1e9;
+      if(kind==='flucht'){const bg=genome(0);bg.size=1.3;bg.speed=.85;bg.diet=1;bg.sight=1.6;const b=make(bg,50,H/2,null,null);b.bot=true;b.life=1e9}
     }else{
       for(let i=0;i<40;i++){S.map=[rnd(100),rnd(100)];const f=fillMap();if(f>.42&&f<.75)break}
       for(let i=0;i<c.bushes;i++){const[x,y]=spot();S.bush.push({x,y,n:1+((rng()*4)|0),t:rnd(6)})}

@@ -15,8 +15,11 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 - **Versuchsbedingungen:** Beerenwachstum, Mutationen, Energieverbrauch, dazu Schalter für Angriffe, zwei Eltern, Lernen, Jahreszeiten, Wetter und Katastrophen.
 - **Proben einfrieren:** Ein Stand der Welt wird festgehalten und kann später wieder geladen werden.
 - **Messdaten:** Bevölkerung, Arten, Geburten, Todesursachen, Durchschnittsgene und Können werden laufend aufgezeichnet und lassen sich als CSV kopieren.
-- **Testkammer:** Ein Wesen allein in einer genormten Arena mit 10 Beeren. Die Welt prüft regelmäßig eine Stichprobe, so lässt sich Können über Generationen vergleichen.
-- **Akten:** Markierte Wesen und ihre lebenden Nachfahren werden verfolgt.
+- **Testkammer:** Drei genormte Prüfungen für ein einzelnes Wesen: Futtersuche (10 Beeren in fester Zeit), Flucht vor einem Prüf-Jäger, Beeren hinter einem Hindernis. Die Welt prüft regelmäßig eine Stichprobe, so lässt sich Können über Generationen vergleichen.
+- **Versuchsreihe:** Die jetzigen Versuchsbedingungen werden mit mehreren frischen Welten im Hintergrund gegen die Standardbedingungen geprüft, mit Urteil je Messgröße.
+- **Zurückspulen:** Alle 20 Tage merkt sich das Labor einen Stand, die letzten acht lassen sich wieder laden.
+- **Artenband:** Jedes Wesen als Strich nach Farbe, Lücken trennen Arten.
+- **Akten:** Markierte Wesen und ihre Nachfahren werden verfolgt, mit Geburten und Lebenden je Generation.
 - **Versuche ohne Bild:** `tools/run.js` lässt Versuch und Kontrolle mit mehreren Startnummern durchlaufen und vergleicht die Ergebnisse.
 - **Konsole:** Im Browser ist `UrsuppeLab.A` die Versuchswelt und `UrsuppeLab.B` die Kontrolle.
 
@@ -44,13 +47,13 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 | `src/sim.js` | Simulationskern, ohne Anzeige, läuft im Browser und in Node |
 | `src/view.js` | Pixel-Anzeige einer Welt mit Zoom und Kamera |
 | `src/lab.js` | Labor-Oberfläche |
+| `src/worker.js` | Versuchsreihe im Hintergrund |
 | `tools/run.js` | Versuche ohne Bild |
 | `tools/test.js` | Prüft Wiederholbarkeit, Abzweigen, Testkammer und Bewohnbarkeit |
 
 ## Geplant
 
-1. Versuchsreihen im Browser mit mehreren Startnummern
-2. Weitere Prüfungen in der Testkammer (Flucht, Hindernis)
-3. Stammbaum zu einer Akte
-4. Dinge tragen, Vorräte und Nester
-5. Dauerlauf als Desktop-App, mehrere Welten parallel
+1. Dinge tragen, Vorräte und Nester
+2. Größere Welt mit getrennten Inseln
+3. Gezeichneter Stammbaum zu einer Akte
+4. Dauerlauf als Desktop-App, mehrere Welten parallel

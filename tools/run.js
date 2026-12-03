@@ -12,7 +12,7 @@ const sets=[];process.argv.forEach((a,i)=>{if(a==='--set'){const[k,v]=process.ar
 if(!sets.length){console.log('Keine Bedingung geändert. Gib z. B. --set regrow=0.5 an. Aufruf siehe Kopf dieser Datei.');process.exit(1)}
 const out=path.join(__dirname,'..','out');fs.mkdirSync(out,{recursive:true});
 const run=(w,bisTag)=>{while(w.stats().day<bisTag)w.step(1/30)};
-const keys=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Können',s=>s.koennen],['Lernfähigkeit',s=>s.avg.lern],['Größe',s=>s.avg.size],['Tempo',s=>s.avg.speed],['Sicht',s=>s.avg.sight],['Lebensdauer',s=>s.avg.life],['Fleischanteil',s=>s.avg.diet],['Gehirnzellen',s=>s.avg.h]];
+const keys=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Futtersuche',s=>s.koennen],['Flucht',s=>s.flucht],['Hindernis',s=>s.hindernis],['Lernfähigkeit',s=>s.avg.lern],['Größe',s=>s.avg.size],['Tempo',s=>s.avg.speed],['Sicht',s=>s.avg.sight],['Lebensdauer',s=>s.avg.life],['Fleischanteil',s=>s.avg.diet],['Gehirnzellen',s=>s.avg.h]];
 const sumV=keys.map(()=>[]),sumK=keys.map(()=>[]);
 console.log(`Versuch: ${sets.map(s=>s.join('=')).join(', ')} ab Tag ${ab}, Messung an Tag ${tage}, ${reps} Wiederholungen\n`);
 for(let r=0;r<reps;r++){

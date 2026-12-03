@@ -77,3 +77,5 @@ textarea{width:100%;background:var(--bg);border:2px solid var(--line);font:400 1
 .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .pick select{flex:1 1 160px;min-height:40px;border:3px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 8px}
 .proben b{color:var(--accent);font-weight:600}
+#band{display:block;width:100%;height:auto;background:var(--bg)}
+.cmp td .sub{font-size:11px}

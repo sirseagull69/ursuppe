@@ -86,7 +86,7 @@
       <h2 id="hD">MESSDATEN</h2>
       <label class="pick" for="metric">Kurve zeigt
         <select id="metric">
-          <option value="wesen">Wesen</option><option value="jaeger">Jäger</option><option value="arten">Arten</option><option value="koennen">Können in der Testkammer</option>
+          <option value="wesen">Wesen</option><option value="jaeger">Jäger</option><option value="arten">Arten</option><option value="koennen">Testkammer: Futtersuche</option><option value="flucht">Testkammer: Flucht</option><option value="hindernis">Testkammer: Hindernis</option>
           <option value="groesse">Ø Größe</option><option value="tempo">Ø Tempo</option><option value="sicht">Ø Sicht</option><option value="lebensdauer">Ø Lebensdauer</option>
           <option value="fleischanteil">Ø Fleischanteil</option><option value="gehirn">Ø Gehirnzellen</option><option value="lernen">Ø Lernfähigkeit</option>
         </select>
@@ -95,9 +95,22 @@
       <div class="legend" id="chartLegend"></div>
       <table class="cmp" id="cmp"></table>
       <div class="rules"><span>Veränderung</span><div class="meter"><i class="e" id="nov" style="width:0%"></i></div><span id="novT" class="sub"></span></div>
+      <canvas id="band" width="336" height="28" aria-label="Artenband: jedes Wesen ein Strich, geordnet nach Farbe"></canvas>
+      <p class="hint">Artenband: jedes Wesen ein Strich, geordnet nach Farbe. Lücken trennen Arten, rote Köpfe sind Jäger.</p>
       <div class="clans" id="clans"></div>
       <div class="bar"><button class="btn" id="bCsv" type="button">MESSDATEN KOPIEREN</button></div>
       <textarea id="csvOut" hidden readonly rows="4" aria-label="Messdaten als Tabelle"></textarea>
+    </section>
+    <section class="box" aria-labelledby="hR">
+      <h2 id="hR">VERSUCHSREIHE</h2>
+      <p class="hint">Prüft die jetzigen Versuchsbedingungen gegen die Standardbedingungen, mit mehreren frischen Welten ohne Bild. So trennst du Wirkung von Zufall.</p>
+      <div class="bar">
+        <label class="pick" for="sReps">Welten <select id="sReps"><option>3</option><option selected>5</option><option>8</option></select></label>
+        <label class="pick" for="sTage">Tage <select id="sTage"><option>60</option><option selected>120</option><option>240</option></select></label>
+      </div>
+      <div class="bar"><button class="btn" id="bSeries" type="button">VERSUCHSREIHE STARTEN</button></div>
+      <p class="hint" id="serMsg"></p>
+      <table class="cmp" id="serTab"></table>
     </section>
     <section class="box" aria-labelledby="hA">
       <h2 id="hA">AKTEN</h2>
@@ -106,6 +119,8 @@
     <section class="box" aria-labelledby="hP">
       <h2 id="hP">EINGEFRORENE PROBEN</h2>
       <ul class="proben" id="proben"></ul>
+      <h2>AUTOMATISCHE ZWISCHENSTÄNDE</h2>
+      <ul class="proben" id="auto"></ul>
     </section>
     <section class="box" aria-labelledby="hC">
       <h2 id="hC">CHRONIK</h2>
