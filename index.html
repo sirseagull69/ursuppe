@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ursuppe Labor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>URSUPPE <span>LABOR</span></h1>
+  <div class="chips"><span>Tag <b id="cTag">1</b></span><span><b id="cN">0</b> Wesen</span><span><b id="cCarn">0</b> Jäger</span><span>Gen <b id="cGen">1</b></span><span>Start <b id="cSeed">1</b></span></div>
+</header>
+
+<div class="main">
+  <div class="col">
+    <figure class="welt">
+      <figcaption id="capA">VERSUCH</figcaption>
+      <canvas id="worldA" width="256" height="160" aria-label="Versuchswelt. Wesen antippen zum Beobachten, Wiese antippen zum Beerenstreuen."></canvas>
+    </figure>
+    <figure class="welt" id="figB" hidden>
+      <figcaption>KONTROLLE <span class="sub">läuft unverändert weiter</span></figcaption>
+      <canvas id="worldB" width="256" height="160" aria-label="Kontrollwelt. Wesen antippen zum Beobachten."></canvas>
+    </figure>
+    <div class="bar">
+      <button class="btn go" id="bPlay" type="button">PAUSE</button>
+      <div class="seg" role="group" aria-label="Tempo">
+        <button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="4" aria-pressed="false">4×</button><button type="button" data-sp="16" aria-pressed="false">16×</button><button type="button" data-sp="0" aria-pressed="false">MAX</button>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="btn" id="bFork" type="button">KONTROLLWELT ABZWEIGEN</button>
+      <button class="btn" id="bFreeze" type="button">PROBE EINFRIEREN</button>
+      <button class="btn" id="bNeu" type="button">NEUE WELT</button>
+    </div>
+    <form class="neu" id="neu" hidden>
+      <label for="seed">Startnummer <input id="seed" type="number" min="1" max="999999" value="1" inputmode="numeric"></label>
+      <label class="check" for="inst"><input id="inst" type="checkbox" checked> mit Urinstinkt</label>
+      <button class="btn go" type="submit">STARTEN</button>
+      <button class="btn" id="bNeuX" type="button">ABBRECHEN</button>
+      <p class="hint">Gleiche Startnummer ergibt exakt dieselbe Welt und denselben Verlauf. Die jetzige Welt geht verloren, außer du frierst vorher eine Probe ein.</p>
+    </form>
+    <p class="hint" id="msg">Wesen antippen: beobachten. Wiese in der Versuchswelt antippen: Beeren streuen (das ist ein Eingriff).</p>
+
+    <section class="box" aria-labelledby="hB">
+      <h2 id="hB">VERSUCHSBEDINGUNGEN</h2>
+      <div class="rules">
+        <label for="rRegrow">Beeren wachsen</label><input id="rRegrow" type="range" min="0.25" max="2" step="0.25" value="1"><output id="oRegrow" for="rRegrow">1×</output>
+        <label for="rMut">Mutationen</label><input id="rMut" type="range" min="0" max="3" step="0.25" value="1"><output id="oMut" for="rMut">1×</output>
+        <label for="rCost">Energieverbrauch</label><input id="rCost" type="range" min="0.5" max="2" step="0.25" value="1"><output id="oCost" for="rCost">1×</output>
+      </div>
+      <label class="check" for="rHunt"><input id="rHunt" type="checkbox" checked> Wesen können einander angreifen</label>
+      <p class="hint">Gilt nur für die Versuchswelt. Zweige vorher eine Kontrollwelt ab, dann siehst du den Unterschied.</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="box" aria-labelledby="hW">
+      <h2 id="hW">BEOBACHTETES WESEN</h2>
+      <div id="card"></div>
+      <canvas id="brain" width="336" height="250" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, leuchtende Linien sind gerade aktiv"></canvas>
+      <div class="legend"><span><i style="background:#ffcf4a"></i>regt an</span><span><i style="background:#6fb3ff"></i>bremst</span></div>
+    </section>
+    <section class="box" aria-labelledby="hD">
+      <h2 id="hD">MESSDATEN</h2>
+      <canvas id="chart" width="336" height="90" aria-label="Verlauf der Bevölkerung"></canvas>
+      <div class="legend" id="chartLegend"></div>
+      <table class="cmp" id="cmp"></table>
+      <div class="rules"><span>Veränderung</span><div class="meter"><i class="e" id="nov" style="width:0%"></i></div><span id="novT" class="sub"></span></div>
+      <div class="clans" id="clans"></div>
+      <div class="bar"><button class="btn" id="bCsv" type="button">MESSDATEN KOPIEREN</button></div>
+      <textarea id="csvOut" hidden readonly rows="4" aria-label="Messdaten als Tabelle"></textarea>
+    </section>
+    <section class="box" aria-labelledby="hP">
+      <h2 id="hP">EINGEFRORENE PROBEN</h2>
+      <ul class="proben" id="proben"></ul>
+    </section>
+    <section class="box" aria-labelledby="hC">
+      <h2 id="hC">CHRONIK</h2>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+</div>
+</div>
+<script src="src/sim.js"></script>
+<script src="src/view.js"></script>
+<script src="src/lab.js"></script>
+</body>
+</html>
