@@ -25,12 +25,13 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 
 ## Die Wesen
 
-- **Gehirn:** 21 Sinne, 2 bis 12 Zwischenzellen, 6 Ausgänge (Drehen, Laufen, Beißen, Merken, Paaren, Rufen). Die Liste der Sinne steht in `src/sim.js` unter `IN`.
+- **Gehirn:** 22 Sinne, 2 bis 12 Zwischenzellen, 7 Ausgänge (Drehen, Laufen, Beißen, Merken, Paaren, Rufen, Tragen). Die Liste der Sinne steht in `src/sim.js` unter `IN`.
 - **Vererbte Gene:** Größe, Tempo, Sicht, Lebensdauer, Lernfähigkeit, Fleischanteil, Farbe, Gehirngröße und alle Verbindungen im Gehirn.
 - **Kosten:** Größe, Tempo, Sicht, Gehirnzellen, Lernfähigkeit und Rufen verbrauchen Energie. Lange Lebensdauer heißt spätere Reife und seltener Nachwuchs.
 - **Zwei Eltern:** Beide müssen wollen, reif und satt genug sein und zur selben Art gehören. Jedes Gen und jede Gehirnzelle kommt von Mutter oder Vater. Findet ein Wesen lange keinen Partner, bekommt es notfalls allein Nachwuchs.
 - **Arten:** Zwei Wesen mit genetischem Abstand ab 1 (Farbe, Größe, Fleischanteil, Lebensdauer) können sich nicht paaren.
 - **Verwandte und Rufe:** Wesen spüren, ob das nächste Wesen ihnen ähnelt oder verwandt ist, und hören hohe und tiefe Rufe anderer.
+- **Tragen:** Wesen können eine Beere aufheben statt sie zu fressen und woanders ablegen. Abgelegte Beeren bleiben einige Tage liegen. Damit sind Vorräte und Füttern möglich, ob sie entstehen, entscheidet die Evolution.
 - **Lernen:** Nach guten Erfahrungen (Futter, Paarung) wird verstärkt, was gerade im Gehirn aktiv war, nach schlechten (Biss) abgeschwächt. Gelerntes wird nicht vererbt, die Lernfähigkeit schon.
 - **Start:** vier Gründersippen, wahlweise mit einem kleinen Urinstinkt oder mit reinem Zufall.
 
@@ -54,7 +55,7 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 
 ## Geplant
 
-1. Dinge tragen, Vorräte und Nester
+1. Nester und feste Reviere
 2. Größere Welt mit Kamera über mehrere Bildschirme
 3. Gezeichneter Stammbaum zu einer Akte
 4. Dauerlauf als Desktop-App, mehrere Welten parallel

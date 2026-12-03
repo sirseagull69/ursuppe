@@ -51,6 +51,7 @@ function createView(canvas){
         cx.drawImage(s[Math.cos(c.a)<0?1:0],x,y,w,h);
         if(c.hit>0){cx.fillStyle='#fff';cx.fillRect(x+w,y-5,3,5);cx.fillStyle='#d9483b';cx.fillRect(x+w+1,y-4,1,2);cx.fillRect(x+w+1,y-1,1,1)}
         else if(c.ate>0){cx.fillStyle='#ff5c93';cx.fillRect(x+w,y-3,1,2);cx.fillRect(x+w+2,y-3,1,2);cx.fillRect(x+w+1,y-2,1,2)}
+        if(c.carry){cx.fillStyle='#ff5c93';cx.fillRect(x+(w>>1)-1,y-2,2,2)}
         if(c.call){cx.fillStyle=c.call>0?'#fff7a8':'#9ad0ff';cx.fillRect(x-2,y-2,1,2);cx.fillRect(x-4,y-3,1,4);cx.fillRect(x-6,y-4,1,6)}
         if(c.fresh>0){cx.fillStyle='#fff7a8';cx.fillRect(x-1,y-2,1,1);cx.fillRect(x+w,y+1,1,1);cx.fillRect(x+(w>>1),y-3,1,1)}
         if(sel&&c.id===sel.id){cx.fillStyle='#ffcf4a';const X=x-2,Y=y-2,X2=x+w+1,Y2=Math.round(c.y)+1;cx.fillRect(X,Y,3,1);cx.fillRect(X,Y,1,3);cx.fillRect(X2-2,Y,3,1);cx.fillRect(X2,Y,1,3);cx.fillRect(X,Y2,3,1);cx.fillRect(X,Y2-2,1,3);cx.fillRect(X2-2,Y2,3,1);cx.fillRect(X2,Y2-2,1,3)}}})}

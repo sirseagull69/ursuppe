@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),U=Ursuppe,NI=U.NI,NO=U.NO,IN=U.IN,OUT=U.
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const viewA=UrsuppeView.createView($('worldA')),viewB=UrsuppeView.createView($('worldB'));
 let A=null,B=null,sel=null,playing=true,speed=1,proben=[],zoom=1,auto=[],autoDay=0,serie=null;
-const KEY='ursuppe-labor-v3',PKEY='ursuppe-proben-v3';
+const KEY='ursuppe-labor-v4',PKEY='ursuppe-proben-v4';
 const say=t=>{$('msg').textContent=t};
 const CHECKS=[['rHunt','hunt','Angriffe'],['rSex','sex','Zwei Eltern'],['rLearn','learn','Lernen im Leben'],['rSeasons','seasons','Jahreszeiten'],['rWeather','weather','Wetter'],['rKata','kata','Zufällige Katastrophen']];
 const TOD={verhungert:'verhungert',alter:'an Altersschwäche gestorben',gefressen:'gefressen worden',katastrophe:'in einer Katastrophe gestorben'};
@@ -23,7 +23,7 @@ const cur=()=>{if(!sel)return null;const w=wOf();if(!w)return null;return w.S.cr
 const bx=$('brain').getContext('2d');
 function brain(){
   bx.fillStyle='#151c18';bx.fillRect(0,0,336,330);const c=cur();if(!c)return;const g=c.g,h=g.h;
-  const iy=i=>12+(i<15?i:i-1)*15,hy=j=>165+(j-(h-1)/2)*Math.min(22,300/h),oy=k=>45+k*48,X0=104,X1=190,X2=254;bx.lineCap='round';
+  const iy=i=>11+(i<15?i:i-1)*14.6,hy=j=>165+(j-(h-1)/2)*Math.min(22,300/h),oy=k=>36+k*43,X0=104,X1=190,X2=254;bx.lineCap='round';
   const wire=(w,s,x1,y1,x2,y2)=>{if(Math.abs(w)<.35)return;const a=clamp(Math.abs(s),.06,1);bx.strokeStyle=s>=0?`rgba(255,207,74,${a})`:`rgba(111,179,255,${a})`;bx.lineWidth=Math.min(2.5,Math.abs(w));bx.beginPath();bx.moveTo(x1,y1);bx.lineTo(x2,y2);bx.stroke()};
   for(let j=0;j<h;j++){for(let i=0;i<NI;i++)if(i!==15)wire(c.w1[j*NI+i],c.w1[j*NI+i]*c.in[i],X0,iy(i),X1,hy(j));for(let k=0;k<NO;k++)wire(c.w2[j*NO+k],c.w2[j*NO+k]*c.hid[j],X1,hy(j),X2,oy(k))}
   const node=(x,y,v,r)=>{const a=clamp(Math.abs(v),0,1);bx.fillStyle=v>=0?`rgba(255,207,74,${.15+a*.85})`:`rgba(111,179,255,${.15+a*.85})`;bx.fillRect(x-r,y-r,r*2,r*2);bx.strokeStyle='#3d5044';bx.lineWidth=1;bx.strokeRect(x-r+.5,y-r+.5,r*2-1,r*2-1)};
