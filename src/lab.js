@@ -12,10 +12,10 @@ const TOD={verhungert:'verhungert',alter:'an Altersschwäche gestorben',gefresse
 /* ---------- Welten ---------- */
 function setA(w){A=w;autoDay=Math.floor(w.stats().day/20)*20;viewA.setWorld(A);viewA.setZoom(zoom);const c=A.S.cfg;
   $('rRegrow').value=c.regrow;$('rMut').value=c.mut;$('rCost').value=c.cost;for(const[id,k]of CHECKS)$(id).checked=c[k];outs();
-  $('capA').textContent='VERSUCH · STARTNUMMER '+c.seed+(c.instinct?'':' · REINER ZUFALL')}
+  $('capA').textContent='VERSUCH · STARTNUMMER '+c.seed+(c.instinct?'':' · REINER ZUFALL')+(c.inseln?' · INSELN':'')}
 function setB(w){B=w;$('figB').hidden=!B;$('bFork').textContent=B?'KONTROLLWELT BEENDEN':'KONTROLLWELT ABZWEIGEN';$('bFork').classList.toggle('on',!!B);if(B){viewB.setWorld(B);viewB.setZoom(zoom)}if(!B&&sel&&sel.w==='B')sel=null}
 const outs=()=>{$('oRegrow').textContent=(+$('rRegrow').value)+'×';$('oMut').textContent=(+$('rMut').value)+'×';$('oCost').textContent=(+$('rCost').value)+'×'};
-function fresh(seed,instinct){setB(null);sel=null;setA(U.createWorld({seed,instinct}));save();ui();say('Neue Welt mit Startnummer '+seed+' gestartet.')}
+function fresh(seed,instinct,inseln){setB(null);sel=null;setA(U.createWorld({seed,instinct,inseln}));save();ui();say('Neue Welt mit Startnummer '+seed+' gestartet.')}
 const wOf=()=>sel&&sel.w==='B'?B:A;
 const cur=()=>{if(!sel)return null;const w=wOf();if(!w)return null;return w.S.cr.find(c=>c.id===sel.id)||null};
 
@@ -38,7 +38,7 @@ const pct=(v,a,b)=>clamp((v-a)/(b-a)*100,3,100).toFixed(0);
 function ui(){
   const S=A.S,st=A.stats(),sb=B?B.stats():null;
   $('cTag').textContent=st.day;$('cN').textContent=st.n;$('cArt').textContent=st.arten;$('cCarn').textContent=st.carn;$('cGen').textContent=st.maxGen;
-  $('cZeit').textContent=S.cfg.seasons?st.jahreszeit+', Jahr '+st.jahr:'ohne Jahreszeiten';$('cWx').textContent=st.wetter;
+  $('cZeit').textContent=S.cfg.seasons?st.jahreszeit+', Jahr '+st.jahr:'ohne Jahreszeiten';$('cWx').textContent=st.wetter+(st.bruecke?', Landbrücke':'');
   const c=cur();if(sel&&!c)sel=null;$('brain').hidden=!c;$('cardBtns').hidden=!c;
   if(c){const g=c.g,w=wOf(),me=w.maxE(g),tage=v=>Math.round(v/U.LR/U.DAY*10)/10;
     $('card').innerHTML=`<div class="who"><b>${c.name}</b><span class="sub">${sel.w==='B'?'Kontrolle':'Versuch'} · Sippe ${c.clan} · Generation ${c.gen}</span></div>
@@ -111,14 +111,14 @@ $('akten').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
 $('bAkte').addEventListener('click',()=>{const c=cur();if(!c)return;if(sel.w!=='A'){say('Akten gibt es nur für Wesen der Versuchswelt.');return}say(A.mark(c.id)?'Akte für '+c.name+' angelegt. Alle Nachfahren werden ab jetzt mitgezählt.':c.name+' hat schon eine Akte.');ui()});
 $('bTest').addEventListener('click',()=>{const c=cur();if(!c)return;const w=wOf(),s=w.ability(c.g),z=w.stats();say(c.name+' in der Testkammer, jeweils von 10 Punkten: Futtersuche '+s.futter.toFixed(1)+' (Welt '+z.koennen.toFixed(1)+'), Flucht vor einem Prüf-Jäger '+s.flucht.toFixed(1)+' (Welt '+z.flucht.toFixed(1)+'), Beeren hinter einem Hindernis '+s.hindernis.toFixed(1)+' (Welt '+z.hindernis.toFixed(1)+'). Getestet wird mit den geerbten Verbindungen, ohne das im Leben Gelernte.')});
 $('bNeu').addEventListener('click',()=>{$('neu').hidden=!$('neu').hidden});$('bNeuX').addEventListener('click',()=>{$('neu').hidden=true});
-$('neu').addEventListener('submit',ev=>{ev.preventDefault();const s=clamp(parseInt($('seed').value,10)||1,1,999999);$('neu').hidden=true;fresh(s,$('inst').checked)});
+$('neu').addEventListener('submit',ev=>{ev.preventDefault();const s=clamp(parseInt($('seed').value,10)||1,1,999999);$('neu').hidden=true;fresh(s,$('inst').checked,$('inseln').checked)});
 const rule=(id,key,label)=>$(id).addEventListener('change',()=>{const v=+$(id).value;A.setCfg(key,v,label+' '+v+'×');outs();ui()});
 rule('rRegrow','regrow','Beeren wachsen');rule('rMut','mut','Mutationen');rule('rCost','cost','Energieverbrauch');
 ['rRegrow','rMut','rCost'].forEach(id=>$(id).addEventListener('input',outs));
 for(const[id,key,label]of CHECKS)$(id).addEventListener('change',()=>{A.setCfg(key,$(id).checked,label+($(id).checked?' eingeschaltet':' abgeschaltet'));ui()});
 $('kata').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const c=sel&&sel.w==='A'?cur():null;
   if(c&&(b.dataset.k==='feuer'||b.dataset.k==='meteor'))A.katastrophe(b.dataset.k,c.x,c.y);else A.katastrophe(b.dataset.k);
-  say('Katastrophe im Versuch ausgelöst'+(B?', die Kontrollwelt bleibt verschont.':'.')+' Feuer und Meteor treffen den Ort des beobachteten Wesens, sonst einen zufälligen.');ui()});
+  say(b.dataset.k==='bruecke'?(A.S.cfg.inseln?'Das Meer sinkt im Versuch für einige Tage, die Inseln sind verbunden.':'Diese Welt hat keine getrennten Inseln.'):'Ereignis im Versuch ausgelöst'+(B?', die Kontrollwelt bleibt verschont.':'.')+' Feuer und Meteor treffen den Ort des beobachteten Wesens, sonst einen zufälligen.');ui()});
 $('metric').addEventListener('change',chart);
 $('bCsv').addEventListener('click',async()=>{const t=A.csv();try{await navigator.clipboard.writeText(t);say('Messdaten kopiert ('+A.S.data.length+' Zeilen). In eine Tabelle einfügen, Trennzeichen ist das Semikolon.')}
   catch(e){const o=$('csvOut');o.hidden=false;o.value=t;o.focus();o.select();say('Kopieren wurde blockiert. Die Daten stehen im Feld unter dem Knopf, dort markieren und kopieren.')}});

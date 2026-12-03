@@ -42,6 +42,7 @@
     <form class="neu" id="neu" hidden>
       <label for="seed">Startnummer <input id="seed" type="number" min="1" max="999999" value="1" inputmode="numeric"></label>
       <label class="check" for="inst"><input id="inst" type="checkbox" checked> mit Urinstinkt</label>
+      <label class="check" for="inseln"><input id="inseln" type="checkbox" checked> getrennte Inseln</label>
       <button class="btn go" type="submit">STARTEN</button>
       <button class="btn" id="bNeuX" type="button">ABBRECHEN</button>
       <p class="hint">Gleiche Startnummer ergibt exakt dieselbe Welt und denselben Verlauf. Die jetzige Welt geht verloren, außer du frierst vorher eine Probe ein.</p>
@@ -63,9 +64,9 @@
         <label class="check" for="rWeather"><input id="rWeather" type="checkbox" checked> Wetter</label>
         <label class="check" for="rKata"><input id="rKata" type="checkbox" checked> Zufällige Katastrophen</label>
       </div>
-      <h2>KATASTROPHE AUSLÖSEN</h2>
+      <h2>EREIGNIS AUSLÖSEN</h2>
       <div class="bar" id="kata">
-        <button class="btn small" type="button" data-k="feuer">FEUER</button><button class="btn small" type="button" data-k="seuche">SEUCHE</button><button class="btn small" type="button" data-k="kaelte">KÄLTE</button><button class="btn small" type="button" data-k="duerre">DÜRRE</button><button class="btn small" type="button" data-k="meteor">METEOR</button>
+        <button class="btn small" type="button" data-k="feuer">FEUER</button><button class="btn small" type="button" data-k="seuche">SEUCHE</button><button class="btn small" type="button" data-k="kaelte">KÄLTE</button><button class="btn small" type="button" data-k="duerre">DÜRRE</button><button class="btn small" type="button" data-k="meteor">METEOR</button><button class="btn small" type="button" data-k="bruecke">LANDBRÜCKE</button>
       </div>
       <p class="hint">Alles hier gilt nur für die Versuchswelt. Zweige vorher eine Kontrollwelt ab, dann siehst du den Unterschied.</p>
     </section>

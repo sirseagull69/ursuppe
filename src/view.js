@@ -19,12 +19,12 @@ function createView(canvas){
   const out=canvas.getContext('2d');out.imageSmoothingEnabled=false;
   /* Gezeichnet wird die ganze Welt in einen Puffer, auf das Canvas kommt der Ausschnitt der Kamera */
   let buf=mk(8,8),cx=buf.getContext('2d'),zoom=1,cam={x:128,y:80},follow=true;
-  let world=null,bg=null,deco=[],shim=[],flies=[];const sprites=new Map();
+  let world=null,bg=null,deco=[],shim=[],flies=[],bruecke=false;const sprites=new Map();
   function sprite(c){let s=sprites.get(c.id);if(s)return s;const h=Math.round(c.g.hue),car=c.g.diet>=.5;
     const pal={o:`hsl(${h} 35% 18%)`,O:`hsl(${h} ${car?70:62}% ${car?52:64}%)`,k:'#1c1410',w:`hsl(${h} 60% 86%)`,y:'#ffe14d',f:'#ffffff'};
     s=[art(car?CARN:HERB,pal,false),art(car?CARN:HERB,pal,true)];sprites.set(c.id,s);return s}
   function setWorld(w){
-    world=w;const W=w.W,H=w.H,hm=w.hm,sx=w.S.map[0],sp=shared();canvas.width=W;canvas.height=H;out.imageSmoothingEnabled=false;buf=mk(W,H);cx=buf.getContext('2d');cx.imageSmoothingEnabled=false;cam={x:W/2,y:H/2};
+    world=w;bruecke=w.S.bridge>0;const W=w.W,H=w.H,hm=w.hm,sx=w.S.map[0],sp=shared();canvas.width=W;canvas.height=H;out.imageSmoothingEnabled=false;buf=mk(W,H);cx=buf.getContext('2d');cx.imageSmoothingEnabled=false;cam={x:W/2,y:H/2};
     bg=mk(W,H);const b=bg.getContext('2d'),im=b.createImageData(W,H);shim=[];deco=[];sprites.clear();
     const C={d:[38,84,128],w:[58,116,166],s:[104,172,196],a:[232,214,160],g1:[92,158,74],g2:[108,176,86],g3:[130,194,100]};
     const v=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),q=yf*yf*(3-2*yf);return(hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-q)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*q};
@@ -39,7 +39,8 @@ function createView(canvas){
     flies=[];for(let i=0;i<24;i++)flies.push({x:hash(i,3)*W,y:hash(3,i)*H,p:hash(i,i)*TAU});
   }
   function draw(now,sel,night){
-    if(!world)return;const S=world.S,W=world.W,H=world.H,t=now/1000,sp=shared();cx.drawImage(bg,0,0);
+    if(!world)return;if((world.S.bridge>0)!==bruecke){const keep=cam;setWorld(world);cam=keep}
+    const S=world.S,W=world.W,H=world.H,t=now/1000,sp=shared();cx.drawImage(bg,0,0);
     cx.fillStyle='#bfe4ee';for(let i=0;i<shim.length;i+=3)if(Math.sin(t*2+shim[i+2])>.7)cx.fillRect(shim[i],shim[i+1],2,1);
     for(const m of S.meat){const x=Math.round(m.x),y=Math.round(m.y);cx.fillStyle='#8f2f2a';cx.fillRect(x-2,y-1,4,2);cx.fillStyle='#d9675c';cx.fillRect(x-1,y-2,2,1);cx.fillStyle='#f4f0d8';cx.fillRect(x+1,y-1,1,1)}
     const list=deco.map(s=>({y:s.y,d:()=>{cx.fillStyle='rgba(20,40,30,.28)';cx.fillRect(Math.round(s.x-s.ox+1),Math.round(s.y),s.s.width-2,2);cx.drawImage(s.s,Math.round(s.x-s.ox),Math.round(s.y-s.oy))}}));

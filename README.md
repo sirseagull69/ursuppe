@@ -39,6 +39,7 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 - **Jahreszeiten:** Ein Jahr dauert 16 Tage. Im Winter wachsen Beeren langsamer und das Leben kostet mehr Energie.
 - **Wetter:** Regen, Dürre und Kälte kommen und gehen.
 - **Katastrophen:** Feuer, Seuche (trifft einander ähnliche Wesen), Kälteeinbruch, lange Dürre und Meteor, zufällig oder per Knopf.
+- **Inseln:** Meeresarme teilen die Welt in drei Teile, die Wesen können nicht schwimmen. Alle 40 bis 80 Tage sinkt das Meer für einige Tage und Landbrücken verbinden die Inseln. So können getrennte Arten entstehen und wieder aufeinandertreffen.
 
 ## Aufbau
 
@@ -54,6 +55,6 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 ## Geplant
 
 1. Dinge tragen, Vorräte und Nester
-2. Größere Welt mit getrennten Inseln
+2. Größere Welt mit Kamera über mehrere Bildschirme
 3. Gezeichneter Stammbaum zu einer Akte
 4. Dauerlauf als Desktop-App, mehrere Welten parallel

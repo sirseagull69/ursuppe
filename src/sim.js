@@ -3,7 +3,7 @@
    Gleiche Startnummer + gleiche Bedingungen = exakt derselbe Verlauf. Läuft im Browser und in Node. */
 (function(root){
 const W=256,H=160,NI=22,NO=6,CAP=220,DAY=60,YEAR=16,LR=.4,TAU=Math.PI*2;
-const DEFAULTS={seed:1,instinct:true,start:40,bushes:72,regrow:1,mut:1,cost:1,hunt:true,sex:true,learn:true,seasons:true,weather:true,kata:true};
+const DEFAULTS={seed:1,instinct:true,start:40,bushes:72,regrow:1,mut:1,cost:1,hunt:true,sex:true,learn:true,seasons:true,weather:true,kata:true,inseln:true};
 const RANGE={size:[.6,1.6],speed:[.5,1.7],sight:[.3,1.6],diet:[0,1],life:[.5,3],lern:[0,1]};
 const N1=['Bru','Mi','Hil','Fen','Ka','Lo','Ru','Ta','Ni','Pip','Mo','Wim','Zu','Eli','Os','Ju','Fri','Gre','Ha','Ole'];
 const N2=['no','ra','de','ni','li','bo','ka','mo','sel','da','tz','x','la','rik','ne','to'];
@@ -23,17 +23,24 @@ function makeRng(seed){let s=seed>>>0;const f=()=>{s=(s+0x6D2B79F5)|0;let t=Math
 function dist(a,b){let dh=Math.abs(a.hue-b.hue);if(dh>180)dh=360-dh;return dh/50+Math.abs(a.size-b.size)*1.5+Math.abs(a.diet-b.diet)*1.5+Math.abs(a.life-b.life)*.5}
 
 function createWorld(cfg,saved){
-  const hm=new Float32Array(W*H),rng=makeRng(1);let S=null,grid=[],GW=0,GH=0;const CELL=32;
+  /* hm ist die gerade gültige Landkarte, hm0 die Karte ohne Meeresarme, ch die Tiefe der Meeresarme zwischen den Inseln */
+  const hm=new Float32Array(W*H),hm0=new Float32Array(W*H),ch=new Float32Array(W*H),rng=makeRng(1);let S=null,grid=[],GW=0,GH=0;const CELL=32;
   const rnd=(a,b)=>b===undefined?rng()*a:a+rng()*(b-a),gauss=()=>(rng()+rng()+rng()-1.5)*2,pick=a=>a[(rng()*a.length)|0];
   const day=()=>Math.floor(S.t/DAY)+1,maxE=g=>100*g.size*g.size,name=()=>pick(N1)+pick(N2);
   const season=()=>S.cfg.seasons?Math.sin(TAU*((S.t/DAY/YEAR)%1)):0;
   const isLand=(x,y)=>x>3&&y>5&&x<W-3&&y<H-2&&hm[(x|0)+(y|0)*W]>.485;
   function log(text){S.log.unshift({d:day(),text});if(S.log.length>80)S.log.length=80}
   function fillMap(){
-    if(S.cfg.scenario){const wall=S.cfg.scenario.kind==='hindernis';for(let y=0;y<H;y++)for(let x=0;x<W;x++)hm[x+y*W]=x>20&&x<W-20&&y>16&&y<H-12&&!(wall&&x>=124&&x<=130&&y>=56&&y<=104)?.6:.3;return .6}
-    const[sx,sy]=S.map;let land=0;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ex=Math.abs(x/W-.5)*2,ey=Math.abs(y/H-.5)*2,h=fbm(x*.021+sx,y*.03+sy)-Math.pow(Math.max(ex,ey),5)*.25;hm[x+y*W]=h;if(h>.505)land++}
-    return land/(W*H)}
+    if(S.cfg.scenario){S.cfg.inseln=false;const wall=S.cfg.scenario.kind==='hindernis';for(let y=0;y<H;y++)for(let x=0;x<W;x++)hm[x+y*W]=x>20&&x<W-20&&y>16&&y<H-12&&!(wall&&x>=124&&x<=130&&y>=56&&y<=104)?.6:.3;return .6}
+    const[sx,sy]=S.map,ins=S.cfg.inseln;let land=0;
+    for(let y=0;y<H;y++){const c1=W*.34+Math.sin(y*.05+sx)*10,c2=W*.67+Math.sin(y*.043+sy)*10;
+      for(let x=0;x<W;x++){const ex=Math.abs(x/W-.5)*2,ey=Math.abs(y/H-.5)*2,h=fbm(x*.021+sx,y*.03+sy)-Math.pow(Math.max(ex,ey),5)*.25,i=x+y*W;
+        hm0[i]=h;ch[i]=ins?Math.max(clamp(1-Math.abs(x-c1)/7,0,1),clamp(1-Math.abs(x-c2)/7,0,1))*.2:0;if(h-ch[i]>.505)land++}}
+    applySea();return land/(W*H)}
+  function applySea(){const open=S.bridge>0;for(let i=0;i<W*H;i++)hm[i]=hm0[i]-(open?0:ch[i])}
+  /* Steigt das Meer wieder, werden Wesen im Wasser ans nächste Ufer gespült oder ertrinken */
+  function seaRise(){S.bridge=0;applySea();for(const c of S.cr){if(isLand(c.x,c.y))continue;let ok=false;for(let d=1;d<=14&&!ok;d++)for(const sg of[-1,1])if(isLand(c.x+sg*d,c.y)){c.x+=sg*d;ok=true;break}if(!ok)die(c,'katastrophe')}
+    if(S.dead){S.cr=S.cr.filter(c=>!c.dead);S.dead=0}}
   function spot(){for(let i=0;i<400;i++){const x=rnd(8,W-8),y=rnd(12,H-6);if(hm[(x|0)+(y|0)*W]>.53)return[x,y]}return[W/2,H/2]}
 
   function genome(hue){
@@ -105,6 +112,7 @@ function createWorld(cfg,saved){
       log(pre+'Eine Seuche befällt Wesen, die '+z.name+' ähneln, '+tote+' sterben')}
     else if(kind==='kaelte'){S.wx={k:'kaelte',until:S.t+DAY*3};log(pre+'Ein Kälteeinbruch beginnt')}
     else if(kind==='duerre'){S.wx={k:'duerre',until:S.t+DAY*4};log(pre+'Eine lange Dürre beginnt')}
+    else if(kind==='bruecke'){if(!S.cfg.inseln||S.cfg.scenario)return;S.bridge=S.t+DAY*rnd(4,7);S.nextBridge=S.bridge+DAY*rnd(40,80);applySea();log(pre+'Das Meer sinkt, Landbrücken verbinden die Inseln')}
     if(S.dead){S.cr=S.cr.filter(c=>!c.dead);S.dead=0}}
 
   function step(dt){
@@ -113,6 +121,7 @@ function createWorld(cfg,saved){
       if(!cfg.weather)S.wx={k:'normal',until:S.t+DAY*3};
       else{const r=rng();S.wx=r<.66?{k:'normal',until:S.t+DAY*rnd(2,5)}:r<.86?{k:'regen',until:S.t+DAY*rnd(1,2)}:r<.95?{k:'duerre',until:S.t+DAY*rnd(1,2.5)}:{k:'kaelte',until:S.t+DAY*rnd(1,2)};
         if(S.wx.k==='duerre'||S.wx.k==='kaelte')log(WETTER[S.wx.k]+' setzt ein')}}
+    if(cfg.inseln&&!cfg.scenario){if(S.bridge>0&&S.t>=S.bridge){seaRise();log('Das Meer steigt wieder, die Inseln sind getrennt')}else if(!S.bridge&&S.t>=S.nextBridge)katastrophe('bruecke')}
     if(cfg.kata&&day()>S.kday){S.kday=day();if(rng()<.025)katastrophe(pick(['feuer','feuer','seuche','seuche','kaelte','duerre','meteor']))}
     const wx=S.wx.k,regrowF=Math.max(0,cfg.regrow*(cfg.seasons?.95+.35*ss:1)*(wx==='regen'?1.5:wx==='duerre'?.5:1)),costF=cfg.cost*(1+(cfg.seasons?.12*Math.max(0,-ss):0))*(wx==='kaelte'?1.35:1);
     for(const b of S.bush){if(b.tmp)continue;if(b.n<4){b.t-=L*regrowF;if(b.t<=0){b.n++;b.t=rnd(5,8)}}}
@@ -201,7 +210,7 @@ function createWorld(cfg,saved){
   function stats(){const n=S.cr.length,a={size:0,speed:0,sight:0,diet:0,h:0,life:0,lern:0};let carn=0,maxGen=0;
     for(const c of S.cr){for(const k in a)a[k]+=c.g[k];if(c.g.diet>=.5)carn++;if(c.gen>maxGen)maxGen=c.gen}
     if(n)for(const k in a)a[k]/=n;const yp=(S.t/DAY/YEAR)%1;
-    return{n,carn,maxGen,avg:a,day:day(),arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,wetter:WETTER[S.wx.k],jahreszeit:S.cfg.seasons?['Frühling','Sommer','Herbst','Winter'][Math.floor(((yp+.875)%1)*4)]:'keine',jahr:Math.floor(S.t/DAY/YEAR)+1}}
+    return{n,carn,maxGen,avg:a,day:day(),arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,wetter:WETTER[S.wx.k],jahreszeit:S.cfg.seasons?['Frühling','Sommer','Herbst','Winter'][Math.floor(((yp+.875)%1)*4)]:'keine',jahr:Math.floor(S.t/DAY/YEAR)+1,bruecke:S.bridge>0}}
   function drop(x,y){if(!isLand(x,y))return false;S.bush.push({x,y,n:4,t:0,tmp:true});return true}
   function setCfg(k,v,label){if(S.cfg[k]===v)return;S.cfg[k]=v;if(label)log('Eingriff: '+label)}
   /* Akte: ein Wesen markieren und seine Nachfahren verfolgen */
@@ -209,7 +218,7 @@ function createWorld(cfg,saved){
   function akten(){return S.akten.map(a=>{let nach=0,lebt=false;const leb=[];for(const c of S.cr){if(c.id===a.id){lebt=true;continue}const m=c.marks.find(q=>q.id===a.id);if(m){nach++;leb[m.d]=(leb[m.d]||0)+1}}
     const gens=[];for(let d=1;d<Math.max(a.geb.length,leb.length);d++)gens.push({d,geb:a.geb[d]||0,lebt:leb[d]||0});return Object.assign({},a,{lebt,nach,gens})})}
   function serialize(){
-    return{v:3,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,kday:S.kday,wx:S.wx,fx:S.fx,arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
+    return{v:3,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,kday:S.kday,wx:S.wx,fx:S.fx,bridge:S.bridge,nextBridge:S.nextBridge,arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
       cr:S.cr.map(c=>{const o={id:c.id,name:c.name,clan:c.clan,gen:c.gen,g:c.g,x:c.x,y:c.y,a:c.a,e:c.e,age:c.age,life:c.life,cd:c.cd,rcd:c.rcd,kids:c.kids,kills:c.kills,eaten:c.eaten,learned:c.learned,ph:c.ph,v:c.v,hit:c.hit,ate:c.ate,fresh:c.fresh,call:c.call,grow:c.grow,mid:c.mid,fid:c.fid,pname:c.pname,marks:c.marks,mem:c.mem,act:c.act,o4:c.out[4]};
         if(c.w1!==c.g.w1){o.w1=c.w1;o.w2=c.w2}return o})}}
   function csv(){return COLS.join(';')+'\n'+S.data.map(r=>r.join(';')).join('\n')}
@@ -218,12 +227,12 @@ function createWorld(cfg,saved){
   if(saved){
     if(saved.v!==3||!saved.cr||!saved.map)throw new Error('Speicherstand aus einer älteren Version, er lässt sich nicht laden');
     const d=JSON.parse(JSON.stringify(saved));
-    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,kday:d.kday,wx:d.wx,fx:d.fx,arten:d.arten,koennen:d.koennen,flucht:d.flucht||0,hindernis:d.hindernis||0,akten:d.akten,score:d.score,deathT:0,dead:0};
+    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,kday:d.kday,wx:d.wx,fx:d.fx,bridge:d.bridge||0,nextBridge:d.nextBridge||(d.t+DAY*40),arten:d.arten,koennen:d.koennen,flucht:d.flucht||0,hindernis:d.hindernis||0,akten:d.akten,score:d.score,deathT:0,dead:0};
     for(const a of S.akten)if(!a.geb)a.geb=[];for(const o of d.cr)o.marks=(o.marks||[]).map(m=>typeof m==='number'?{id:m,d:1}:m);
     rng.set(d.rng);fillMap();for(const o of d.cr){const c=runtime(o);c.out[4]=o.o4||0;delete c.o4;S.cr.push(c)}
   }else{
     const c=Object.assign({},DEFAULTS,cfg);rng.set(c.seed);
-    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],arten:1,koennen:0,flucht:0,hindernis:0,akten:[],score:0,deathT:0,dead:0};
+    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],bridge:0,nextBridge:DAY*45,arten:1,koennen:0,flucht:0,hindernis:0,akten:[],score:0,deathT:0,dead:0};
     if(c.scenario){
       /* Testkammer: flache Arena, 10 Beeren an festen Plätzen, ein einzelnes Wesen, keine Fortpflanzung */
       const kind=c.scenario.kind||'futter';
@@ -233,7 +242,7 @@ function createWorld(cfg,saved){
       const t=make(c.scenario.g,kind==='hindernis'?108:W/2,H/2,null,null);t.a=0;t.e=maxE(t.g);t.life=1e9;
       if(kind==='flucht'){const bg=genome(0);bg.size=1.3;bg.speed=.85;bg.diet=1;bg.sight=1.6;const b=make(bg,50,H/2,null,null);b.bot=true;b.life=1e9}
     }else{
-      for(let i=0;i<40;i++){S.map=[rnd(100),rnd(100)];const f=fillMap();if(f>.42&&f<.75)break}
+      for(let i=0;i<60;i++){S.map=[rnd(100),rnd(100)];const f=fillMap();if(f>.38&&f<.75)break}
       for(let i=0;i<c.bushes;i++){const[x,y]=spot();S.bush.push({x,y,n:1+((rng()*4)|0),t:rnd(6)})}
       /* Vier Gründersippen: innerhalb einer Sippe sind sich die Wesen ähnlich genug, um sich zu paaren */
       const base=rnd(360),clans=[name(),name(),name(),name()];
