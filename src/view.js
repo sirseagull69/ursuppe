@@ -16,6 +16,7 @@ function shared(){if(SP)return SP;const tree=k=>{const c=mk(15,19),x=c.getContex
     x.drawImage(blob(15,14,k?['#245c3a','#2f7a48','#4a9a58']:['#2c6a33','#3c8a3f','#62ae52'],k*7+3),0,0);return c};
   SP={tree:[tree(0),tree(1)],bush:blob(9,7,['#2a6b3a','#398748','#58a85a'],21),rock:blob(7,5,['#6f6b66','#959089','#b9b4ab'],5)};return SP}
 
+function berry(b,px){const f=b.pg?b.pg.farbe:.5,h=Math.round(285+f*105)%360;return px?`hsl(${h} 75% 58%)`:`hsl(${h} 62% 40%)`}
 function createView(canvas){
   const out=canvas.getContext('2d');out.imageSmoothingEnabled=false;
   /* Gezeichnet wird die ganze Welt in einen Puffer, auf das Canvas kommt der Ausschnitt der Kamera */
@@ -28,10 +29,10 @@ function createView(canvas){
   function setWorld(w){
     world=w;bruecke=w.S.bridge>0;const W=w.W,H=w.H,hm=w.hm,sx=w.S.map[0],sp=shared();canvas.width=W;canvas.height=H;out.imageSmoothingEnabled=false;buf=mk(W,H);cx=buf.getContext('2d');cx.imageSmoothingEnabled=false;cam={x:W/2,y:H/2};
     bg=mk(W,H);const b=bg.getContext('2d'),im=b.createImageData(W,H);shim=[];deco=[];sprites.clear();
-    const C={d:[38,84,128],w:[58,116,166],s:[104,172,196],a:[232,214,160],g1:[92,158,74],g2:[108,176,86],g3:[130,194,100]};
+    const C={d:[38,84,128],w:[58,116,166],s:[104,172,196],a:[232,214,160],g1:[92,158,74],g2:[108,176,86],g3:[130,194,100]},HC=[null,[[50,112,58],[62,128,64],[76,140,72]],[[78,120,96],[92,134,104],[104,146,112]],[[214,190,126],[224,202,140],[232,214,156]],[[128,124,116],[146,142,132],[164,160,150]]],hab=w.hab,big=hab&&hab.length===W*H;
     const v=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),q=yf*yf*(3-2*yf);return(hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-q)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*q};
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const h=hm[x+y*W],di=((x+y)&1)*.012;let c;
-      if(h<.4-di)c=C.d;else if(h<.455-di)c=C.w;else if(h<.48)c=C.s;else if(h<.505)c=C.a;else{const g=v(x*.06+40,y*.06+9)*.65+v(x*.14+40,y*.14+9)*.35+di*2;c=g<.42?C.g1:g<.58?C.g2:C.g3}
+      if(h<.4-di)c=C.d;else if(h<.455-di)c=C.w;else if(h<.48)c=C.s;else if(h<.505)c=C.a;else{const g=v(x*.06+40,y*.06+9)*.65+v(x*.14+40,y*.14+9)*.35+di*2;const hb=big?hab[x+y*W]:0,pal=hb?HC[hb]:[C.g1,C.g2,C.g3];c=g<.42?pal[0]:g<.58?pal[1]:pal[2]}
       const i=(x+y*W)*4;im.data[i]=c[0];im.data[i+1]=c[1];im.data[i+2]=c[2];im.data[i+3]=255;if(h<.455&&hash(x,y)<.05)shim.push(x,y,hash(y,x)*40)}
     b.putImageData(im,0,0);
     for(let i=0;i<900;i++){const x=(hash(i,sx)*W)|0,y=(hash(sx,i)*H)|0;if(hm[x+y*W]<.52)continue;const r=hash(x,y);
@@ -42,11 +43,17 @@ function createView(canvas){
     terrain=buildTerrain(w);trails.clear();
   }
   /* Gelände der Labor-Ansicht: Wasser, Land und Höhenlinien, dreifach aufgelöst */
-  function buildTerrain(w){const W=w.W,H=w.H,hm=w.hm,sc=3,TW=W*sc,TH=H*sc,c=mk(TW,TH),x2=c.getContext('2d'),im=x2.createImageData(TW,TH),d=im.data,lv=new Int16Array(TW*TH),hh=new Float32Array(TW*TH);
+  function buildTerrain(w){const W=w.W,H=w.H,hm=w.hm,hab=w.hab,big=hab&&hab.length===W*H,sc=3,TW=W*sc,TH=H*sc,c=mk(TW,TH),x2=c.getContext('2d'),im=x2.createImageData(TW,TH),d=im.data,lv=new Int16Array(TW*TH),hh=new Float32Array(TW*TH);
     const at=(x,y)=>{const xi=Math.min(W-2,x|0),yi=Math.min(H-2,y|0),fx=x-xi,fy=y-yi,i=xi+yi*W;return(hm[i]*(1-fx)+hm[i+1]*fx)*(1-fy)+(hm[i+W]*(1-fx)+hm[i+W+1]*fx)*fy};
     for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const h=at(x/sc,y/sc),i=x+y*TW;hh[i]=h;lv[i]=h<.485?-1:Math.floor((h-.485)*42)}
     for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const i=x+y*TW,h=hh[i],l=lv[i];let r,g,b;
-      if(l<0){const k=clamp((h-.3)/.185,0,1);r=244+k*6;g=247+k*4;b=250}else{const k=clamp((h-.485)/.3,0,1);r=241-k*9;g=242-k*8;b=238-k*9}
+      if(l<0){const k=clamp((h-.3)/.185,0,1);r=244+k*6;g=247+k*4;b=250}else{const k=clamp((h-.485)/.3,0,1);r=241-k*9;g=242-k*8;b=238-k*9;
+        /* Lebensräume als zarte Töne und Muster: Wald grünlich mit Punkten, Sumpf bläulich mit Strichen, Wüste warm, Fels grau mit Schraffur */
+        if(big){const hb=hab[Math.min(W-1,(x/sc)|0)+Math.min(H-1,(y/sc)|0)*W];
+          if(hb===1){r-=14;g-=6;b-=16;if((x%6===0)&&(y%6===3))r=g=b=150}
+          else if(hb===2){r-=10;g-=4;b+=2;if(y%5===0&&((x+y)%9)<4){r-=40;g-=30;b-=20}}
+          else if(hb===3){r+=6;g-=2;b-=22}
+          else if(hb===4){r-=22;g-=22;b-=20;if((x+y)%7===0){r-=28;g-=28;b-=28}}}}
       const nr=x+1<TW?lv[i+1]:l,nd=y+1<TH?lv[i+TW]:l;
       if(nr!==l||nd!==l){if(l<0||nr<0||nd<0){r=21;g=23;b=26}else{r-=34;g-=32;b-=34}}
       const q=i*4;d[q]=r;d[q+1]=g;d[q+2]=b;d[q+3]=255}
@@ -62,7 +69,8 @@ function createView(canvas){
     g.font='2.6px "IBM Plex Mono",monospace';g.fillStyle='rgba(80,86,94,.85)';g.textBaseline='top';g.textAlign='left';for(let x=32;x<W;x+=32)g.fillText(String(x),x+.8,cam.y-vh/2+.8);for(let y=32;y<H;y+=32)g.fillText(String(y),cam.x-vw/2+.8,y+.8);
     /* Busch: kleines grünes Kreuz, Beeren als Punkte daneben */
     g.strokeStyle='rgba(80,86,94,.9)';g.lineWidth=.3;g.beginPath();for(const b of S.bush){if(b.tmp)continue;g.moveTo(b.x-1,b.y);g.lineTo(b.x+1,b.y);g.moveTo(b.x,b.y-1);g.lineTo(b.x,b.y+1)}g.stroke();
-    g.fillStyle='#8a3b63';for(const b of S.bush)for(let i=0;i<b.n&&i<4;i++){g.beginPath();g.arc(b.x+1.6+i*.95,b.y-1.2,.36,0,TAU);g.fill()}
+    /* Beerenfarbe zeigt die Farbe der Pflanze: von Violett (0) bis Orange (1). Das Gift ist unsichtbar, wie für die Wesen. */
+    for(const b of S.bush){if(!b.n)continue;g.fillStyle=berry(b);for(let i=0;i<b.n&&i<4;i++){g.beginPath();g.arc(b.x+1.6+i*.95,b.y-1.2,.4,0,TAU);g.fill()}}
     g.strokeStyle='rgba(21,23,26,.8)';g.lineWidth=.3;g.beginPath();for(const m of S.meat){g.moveTo(m.x-.9,m.y-.9);g.lineTo(m.x+.9,m.y+.9);g.moveTo(m.x+.9,m.y-.9);g.lineTo(m.x-.9,m.y+.9)}g.stroke();
     for(const f of S.fx){const q=clamp(f.t/2.5,0,1);g.strokeStyle=f.k==='meteor'?`rgba(21,23,26,${q})`:`rgba(200,90,20,${q})`;g.lineWidth=1.2;g.beginPath();g.arc(f.x,f.y,f.r*(1.05-q*.4),0,TAU);g.stroke();g.fillStyle=f.k==='meteor'?`rgba(21,23,26,${q*.15})`:`rgba(200,90,20,${q*.2})`;g.fill()}
     frameN++;const rec=frameN%5===0;
@@ -96,7 +104,7 @@ function createView(canvas){
     for(const m of S.meat){const x=Math.round(m.x),y=Math.round(m.y);cx.fillStyle='#8f2f2a';cx.fillRect(x-2,y-1,4,2);cx.fillStyle='#d9675c';cx.fillRect(x-1,y-2,2,1);cx.fillStyle='#f4f0d8';cx.fillRect(x+1,y-1,1,1)}
     const list=deco.map(s=>({y:s.y,d:()=>{cx.fillStyle='rgba(20,40,30,.28)';cx.fillRect(Math.round(s.x-s.ox+1),Math.round(s.y),s.s.width-2,2);cx.drawImage(s.s,Math.round(s.x-s.ox),Math.round(s.y-s.oy))}}));
     for(const b of S.bush)list.push({y:b.y,d:()=>{const x=Math.round(b.x),y=Math.round(b.y);if(!b.tmp){cx.fillStyle='rgba(20,40,30,.28)';cx.fillRect(x-3,y,7,1);cx.drawImage(sp.bush,x-4,y-6)}
-      cx.fillStyle='#ff5c93';const P=b.tmp?[[-2,0],[1,-1],[2,1],[-1,2]]:[[-2,-4],[1,-3],[2,-5],[-1,-2]];for(let i=0;i<b.n&&i<4;i++)cx.fillRect(x+P[i][0],y+P[i][1],1,1)}});
+      cx.fillStyle=berry(b,true);const P=b.tmp?[[-2,0],[1,-1],[2,1],[-1,2]]:[[-2,-4],[1,-3],[2,-5],[-1,-2]];for(let i=0;i<b.n&&i<4;i++)cx.fillRect(x+P[i][0],y+P[i][1],1,1)}});
     for(const c of S.cr){const s=sprite(c),sc=c.g.size*(.55+.45*c.grow),w=Math.max(3,Math.round(s[0].width*sc)),h=Math.max(3,Math.round(s[0].height*sc)),hop=c.v>2?Math.abs(Math.sin(c.ph*.6))*2:0;
       list.push({y:c.y,d:()=>{const x=Math.round(c.x-w/2),y=Math.round(c.y-h-hop);cx.fillStyle='rgba(20,40,30,.3)';cx.fillRect(x+1,Math.round(c.y),w-2,1);
         cx.drawImage(s[Math.cos(c.a)<0?1:0],x,y,w,h);

@@ -68,7 +68,7 @@
       <div class="pair">
         <figure class="welt a">
           <canvas id="worldA" width="256" height="160" aria-label="Versuchswelt. Wesen antippen zum Beobachten, freie Fläche antippen zum Beerenstreuen."></canvas>
-          <figcaption><b>Abb. 1.</b> Versuchswelt, <span id="capA"></span>. Punkte: Wesen in der Farbe ihrer Art, der Strich zeigt die Blickrichtung. Roter Ring: Jäger. Kreuze: Büsche, die Punkte daneben sind Beeren.</figcaption>
+          <figcaption><b>Abb. 1.</b> Versuchswelt, <span id="capA"></span>. Punkte: Wesen in der Farbe ihrer Art, der Strich zeigt die Blickrichtung. Roter Ring: Jäger. Kreuze: Pflanzen, die Punkte daneben sind Beeren in der Farbe der Pflanze, von Violett bis Orange. Flächen: Wiese hell, Wald grünlich gepunktet, Sumpf bläulich gestrichelt, Wüste warm, Fels grau schraffiert. Norden ist kalt, Süden warm.</figcaption>
         </figure>
         <figure class="welt b" id="figB" hidden>
           <canvas id="worldB" width="256" height="160" aria-label="Kontrollwelt. Wesen antippen zum Beobachten."></canvas>
@@ -85,7 +85,7 @@
           <select id="metric">
             <option value="wesen">Wesen</option><option value="jaeger">Jäger</option><option value="arten">Arten</option><option value="koennen">Testkammer: Futtersuche</option><option value="flucht">Testkammer: Flucht</option><option value="hindernis">Testkammer: Hindernis</option>
             <option value="groesse">Ø Größe</option><option value="tempo">Ø Tempo</option><option value="sicht">Ø Sicht</option><option value="lebensdauer">Ø Lebensdauer</option>
-            <option value="fleischanteil">Ø Fleischanteil</option><option value="gehirn">Ø Gehirnzellen</option><option value="lernen">Ø Lernfähigkeit</option><option value="getragen">Beeren getragen</option>
+            <option value="fleischanteil">Ø Fleischanteil</option><option value="gehirn">Ø Gehirnzellen</option><option value="lernen">Ø Lernfähigkeit</option><option value="getragen">Beeren getragen</option><option value="pflanzen">Pflanzen</option><option value="gift">Ø Gift der Pflanzen</option><option value="entgiftung">Ø Entgiftung</option><option value="waerme">Ø Wärmevorliebe</option><option value="verdurstet">Verdurstet</option>
           </select>
         </label>
         <figure class="fig">
@@ -115,7 +115,7 @@
           <button class="btn small" id="bTest" type="button">In die Testkammer</button>
         </div>
         <figure class="fig" id="figBrain">
-          <canvas id="brain" width="672" height="660" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, kräftige Linien sind gerade aktiv"></canvas>
+          <canvas id="brain" width="672" height="880" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, kräftige Linien sind gerade aktiv"></canvas>
           <figcaption><b>Abb. 4.</b> Gehirn. Links die Sinne, rechts die Entscheidungen. <span class="legend"><span><i style="border-color:#a3231c"></i>regt an</span><span><i style="border-color:#2a5aa0"></i>bremst</span></span></figcaption>
         </figure>
       </section>
@@ -134,6 +134,10 @@
           <label class="check" for="rSeasons"><input id="rSeasons" type="checkbox" checked> Jahreszeiten</label>
           <label class="check" for="rWeather"><input id="rWeather" type="checkbox" checked> Wetter</label>
           <label class="check" for="rKata"><input id="rKata" type="checkbox" checked> Zufällige Katastrophen</label>
+          <label class="check" for="rHab"><input id="rHab" type="checkbox" checked> Lebensräume</label>
+          <label class="check" for="rKlima"><input id="rKlima" type="checkbox" checked> Temperatur</label>
+          <label class="check" for="rWasser"><input id="rWasser" type="checkbox" checked> Durst</label>
+          <label class="check" for="rPfl"><input id="rPfl" type="checkbox" checked> Pflanzen-Evolution</label>
         </div>
         <h3>Ereignis auslösen</h3>
         <div class="bar" id="kata">

@@ -4,9 +4,9 @@ const $=id=>document.getElementById(id),U=Ursuppe,NI=U.NI,NO=U.NO,IN=U.IN,OUT=U.
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const viewA=UrsuppeView.createView($('worldA')),viewB=UrsuppeView.createView($('worldB'));
 let A=null,B=null,sel=null,playing=true,speed=1,proben=[],zoom=1,auto=[],autoDay=0,serie=null;
-const KEY='ursuppe-labor-v4',PKEY='ursuppe-proben-v4';
+const KEY='ursuppe-labor-v5',PKEY='ursuppe-proben-v5';
 const say=t=>{$('msg').textContent=t};
-const CHECKS=[['rHunt','hunt','Angriffe'],['rSex','sex','Zwei Eltern'],['rLearn','learn','Lernen im Leben'],['rSeasons','seasons','Jahreszeiten'],['rWeather','weather','Wetter'],['rKata','kata','Zufällige Katastrophen']];
+const CHECKS=[['rHunt','hunt','Angriffe'],['rSex','sex','Zwei Eltern'],['rLearn','learn','Lernen im Leben'],['rSeasons','seasons','Jahreszeiten'],['rWeather','weather','Wetter'],['rKata','kata','Zufällige Katastrophen'],['rHab','lebensraum','Lebensräume'],['rKlima','klima','Temperatur'],['rWasser','wasser','Durst'],['rPfl','pflanzen','Pflanzen-Evolution']];
 const TOD={verhungert:'verhungert',alter:'an Altersschwäche gestorben',gefressen:'gefressen worden',katastrophe:'in einer Katastrophe gestorben'};
 
 /* ---------- Welten ---------- */
@@ -23,8 +23,8 @@ const cur=()=>{if(!sel)return null;const w=wOf();if(!w)return null;return w.S.cr
 /* ---------- Gehirn ---------- */
 const bx=$('brain').getContext('2d');
 function brain(){
-  bx.setTransform(2,0,0,2,0,0);bx.fillStyle='#ffffff';bx.fillRect(0,0,336,330);const c=cur();if(!c)return;const g=c.g,h=g.h;
-  const iy=i=>11+(i<15?i:i-1)*14.6,hy=j=>165+(j-(h-1)/2)*Math.min(22,300/h),oy=k=>36+k*43,X0=104,X1=190,X2=254;bx.lineCap='round';
+  bx.setTransform(2,0,0,2,0,0);bx.fillStyle='#ffffff';bx.fillRect(0,0,336,440);const c=cur();if(!c)return;const g=c.g,h=g.h;
+  const iy=i=>12+(i<15?i:i-1)*14.7,hy=j=>218+(j-(h-1)/2)*Math.min(30,400/h),oy=k=>40+k*60,X0=112,X1=196,X2=258;bx.lineCap='round';
   const wire=(w,s,x1,y1,x2,y2)=>{if(Math.abs(w)<.35)return;const a=clamp(Math.abs(s),.06,1);bx.strokeStyle=s>=0?`rgba(163,35,28,${a})`:`rgba(42,90,160,${a})`;bx.lineWidth=Math.min(2.5,Math.abs(w));bx.beginPath();bx.moveTo(x1,y1);bx.lineTo(x2,y2);bx.stroke()};
   for(let j=0;j<h;j++){for(let i=0;i<NI;i++)if(i!==15)wire(c.w1[j*NI+i],c.w1[j*NI+i]*c.in[i],X0,iy(i),X1,hy(j));for(let k=0;k<NO;k++)wire(c.w2[j*NO+k],c.w2[j*NO+k]*c.hid[j],X1,hy(j),X2,oy(k))}
   const node=(x,y,v,r)=>{const a=clamp(Math.abs(v),0,1);bx.fillStyle=v>=0?`rgba(163,35,28,${.15+a*.85})`:`rgba(42,90,160,${.15+a*.85})`;bx.fillRect(x-r,y-r,r*2,r*2);bx.strokeStyle='#15171a';bx.lineWidth=1;bx.strokeRect(x-r+.5,y-r+.5,r*2-1,r*2-1)};
@@ -45,18 +45,21 @@ function ui(){
     $('card').innerHTML=`<div class="who"><b>${c.name}</b><span class="sub">${sel.w==='B'?'Kontrolle':'Versuch'} · Sippe ${c.clan} · Generation ${c.gen}</span></div>
       <div class="sub">${g.diet>=.5?'Jäger':g.diet>.2?'Allesfresser':'Pflanzenfresser'}, ${tage(c.age)} von höchstens ${tage(c.life)} Tagen alt${c.pname?', Kind von '+c.pname:''}. ${c.kids} Junge${c.kills?', '+c.kills+' Beute':''}${c.learned?', hat '+c.learned+'-mal aus Erfahrung gelernt':''}.</div>
       <div class="act">${c.act||'unterwegs'}</div>
+      <div class="sub">${(()=>{const p=w.place(c.x,c.y);return 'Ort: '+p.hab+', Temperatur '+p.temp.toFixed(2)+(w.S.cfg.klima?(Math.abs(p.temp-g.warm)>.12?(p.temp>g.warm?', zu warm':', zu kalt'):', angenehm'):'')+(w.S.cfg.wasser?', Durst '+Math.round(c.th*100)+' %':'')})()}</div>
       <div class="genes">
         <span>Energie</span><div class="meter"><i class="e" style="width:${pct(c.e,0,me)}%"></i></div><span class="num">${Math.round(c.e)}</span>
         <span>Größe</span><div class="meter"><i style="width:${pct(g.size,.6,1.6)}%"></i></div><span class="num">${g.size.toFixed(2)}</span>
         <span>Tempo</span><div class="meter"><i style="width:${pct(g.speed,.5,1.7)}%"></i></div><span class="num">${g.speed.toFixed(2)}</span>
         <span>Sicht</span><div class="meter"><i style="width:${pct(g.sight,.3,1.6)}%"></i></div><span class="num">${g.sight.toFixed(2)}</span>
         <span>Lebensdauer</span><div class="meter"><i style="width:${pct(g.life,.5,3)}%"></i></div><span class="num">${g.life.toFixed(2)}</span>
+        <span>Wärmevorliebe</span><div class="meter"><i style="width:${pct(g.warm,0,1)}%"></i></div><span class="num">${g.warm.toFixed(2)}</span>
+        <span>Entgiftung</span><div class="meter"><i style="width:${pct(g.entg,0,1)}%"></i></div><span class="num">${g.entg.toFixed(2)}</span>
         <span>Lernfähigkeit</span><div class="meter"><i style="width:${pct(g.lern,0,1)}%"></i></div><span class="num">${g.lern.toFixed(2)}</span>
         <span>Fleischanteil</span><div class="meter"><i class="d" style="width:${pct(g.diet,0,1)}%"></i></div><span class="num">${Math.round(g.diet*100)} %</span>
         <span>Gehirn</span><div class="meter"><i style="width:${pct(g.h,2,12)}%"></i></div><span class="num">${g.h} Zellen</span>
       </div>`}
   else $('card').innerHTML='<p class="hint">Tippe ein Wesen in einer Welt an. Es wird rot markiert, und du siehst hier seine Gene und sein Gehirn.</p>';
-  const rows=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Höchste Generation',s=>s.maxGen],['Testkammer: Futtersuche',s=>s.koennen.toFixed(1)],['Testkammer: Flucht',s=>s.flucht.toFixed(1)],['Testkammer: Hindernis',s=>s.hindernis.toFixed(1)],['Ø Größe',s=>s.avg.size.toFixed(2)],['Ø Tempo',s=>s.avg.speed.toFixed(2)],['Ø Sicht',s=>s.avg.sight.toFixed(2)],['Ø Lebensdauer',s=>s.avg.life.toFixed(2)],['Ø Lernfähigkeit',s=>s.avg.lern.toFixed(2)],['Ø Fleischanteil',s=>Math.round(s.avg.diet*100)+' %'],['Ø Gehirnzellen',s=>s.avg.h.toFixed(1)]];
+  const rows=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Höchste Generation',s=>s.maxGen],['Testkammer: Futtersuche',s=>s.koennen.toFixed(1)],['Testkammer: Flucht',s=>s.flucht.toFixed(1)],['Testkammer: Hindernis',s=>s.hindernis.toFixed(1)],['Ø Größe',s=>s.avg.size.toFixed(2)],['Ø Tempo',s=>s.avg.speed.toFixed(2)],['Ø Sicht',s=>s.avg.sight.toFixed(2)],['Ø Lebensdauer',s=>s.avg.life.toFixed(2)],['Ø Lernfähigkeit',s=>s.avg.lern.toFixed(2)],['Ø Fleischanteil',s=>Math.round(s.avg.diet*100)+' %'],['Ø Gehirnzellen',s=>s.avg.h.toFixed(1)],['Pflanzen',s=>s.pflanzen],['Ø Gift der Pflanzen',s=>s.gift.toFixed(2)],['Ø Entgiftung',s=>s.avg.entg.toFixed(2)],['Ø Wärmevorliebe',s=>s.avg.warm.toFixed(2)],['Ø Durst',s=>Math.round(s.durst*100)+' %']];
   $('cmp').innerHTML=`<tr><th></th><th>Versuch</th>${sb?'<th>Kontrolle</th>':''}</tr>`+rows.map(([l,f])=>`<tr><td>${l}</td><td class="a">${f(st)}</td>${sb?'<td>'+f(sb)+'</td>':''}</tr>`).join('');
   const nv=S.novelty;$('nov').style.width=clamp(nv/.6*100,2,100)+'%';$('novT').textContent=S.snaps.length<3?'misst noch':nv>.25?'viel':nv>.09?'etwas':'kaum';
   const cl=Object.entries(S.clans).filter(e=>e[1].n>0).sort((x,y)=>y[1].n-x[1].n).slice(0,5);
@@ -69,7 +72,7 @@ function ui(){
   if(st.day>=autoDay+20){autoDay=Math.floor(st.day/20)*20;auto.unshift({name:'Tag '+st.day+' · '+st.n+' Wesen · '+st.arten+' Arten',data:A.serialize()});if(auto.length>8)auto.length=8;listAuto()}
 }
 /* Kennzahl-Kacheln unter der Welt: aktueller Wert, Verlauf als kleine Kurve, bei Kontrollwelt deren Wert dazu */
-const KPI=[['Wesen','wesen',s=>s.n,0],['Arten','arten',s=>s.arten,0],['Jäger','jaeger',s=>s.carn,0],['Futtersuche','koennen',s=>s.koennen,1],['Lernfähigkeit','lernen',s=>s.avg.lern,2],['Gehirnzellen','gehirn',s=>s.avg.h,1]];
+const KPI=[['Wesen','wesen',s=>s.n,0],['Arten','arten',s=>s.arten,0],['Jäger','jaeger',s=>s.carn,0],['Pflanzen','pflanzen',s=>s.pflanzen,0],['Pflanzengift','gift',s=>s.gift,2],['Entgiftung','entgiftung',s=>s.avg.entg,2],['Lernfähigkeit','lernen',s=>s.avg.lern,2]];
 function spark(d,k,mn,mx,col,dash){if(d.length<2)return'';const t0=d[0][0],t1=Math.max(d[d.length-1][0],t0+1);return`<polyline fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="${dash||''}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${d.map(r=>((r[0]-t0)/(t1-t0)*100).toFixed(1)+','+(32-(r[k]-mn)/(mx-mn)*30).toFixed(1)).join(' ')}"/>`}
 function kpis(st,sb){
   const da=A.S.data.slice(-160),db=B?B.S.data.slice(-160):null;
@@ -87,7 +90,7 @@ function chart(){
   const L=36,R=8,T=8,Bm=20,pw=Wd-L-R,ph=Hd-T-Bm;
   c.strokeStyle='#15171a';c.lineWidth=1;c.beginPath();c.moveTo(L+.5,T);c.lineTo(L+.5,T+ph+.5);c.lineTo(Wd-R,T+ph+.5);c.stroke();
   if(da.length<2)return;let mx=-1e9,mn=1e9;for(const d of db?[da,db]:[da])for(const r of d){if(r[k]>mx)mx=r[k];if(r[k]<mn)mn=r[k]}
-  if(['wesen','jaeger','arten','koennen','flucht','hindernis','getragen'].includes(key))mn=0;if(mx-mn<1e-6)mx=mn+1;
+  if(['wesen','jaeger','arten','koennen','flucht','hindernis','getragen','pflanzen','verdurstet'].includes(key))mn=0;if(mx-mn<1e-6)mx=mn+1;
   const f=v=>Math.abs(v)>=10||Number.isInteger(v)?String(Math.round(v)):v.toFixed(2);
   c.font='9px "IBM Plex Mono",monospace';c.textBaseline='middle';c.fillStyle='#15171a';
   for(let i=0;i<=3;i++){const y=Math.round(T+ph*i/3)+.5;if(i<3){c.strokeStyle='#e4e6e3';c.beginPath();c.moveTo(L+1,y);c.lineTo(Wd-R,y);c.stroke()}c.strokeStyle='#15171a';c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke();c.textAlign='right';c.fillText(f(mx-(mx-mn)*i/3),L-6,y)}
@@ -150,7 +153,7 @@ const setLayers=()=>{const l={trail:$('lTrail').checked,sight:$('lSight').checke
 $('lTrail').addEventListener('change',setLayers);$('lSight').addEventListener('change',setLayers);
 
 /* ---------- Versuchsreihe ---------- */
-const SKEYS=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Futtersuche',s=>s.koennen],['Flucht',s=>s.flucht],['Ø Größe',s=>s.avg.size],['Ø Tempo',s=>s.avg.speed],['Ø Lebensdauer',s=>s.avg.life],['Ø Lernfähigkeit',s=>s.avg.lern],['Ø Fleischanteil',s=>s.avg.diet],['Ø Gehirnzellen',s=>s.avg.h]];
+const SKEYS=[['Wesen',s=>s.n],['Pflanzen',s=>s.pflanzen],['Gift der Pflanzen',s=>s.gift],['Ø Entgiftung',s=>s.avg.entg],['Ø Wärmevorliebe',s=>s.avg.warm],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Futtersuche',s=>s.koennen],['Flucht',s=>s.flucht],['Ø Größe',s=>s.avg.size],['Ø Tempo',s=>s.avg.speed],['Ø Lebensdauer',s=>s.avg.life],['Ø Lernfähigkeit',s=>s.avg.lern],['Ø Fleischanteil',s=>s.avg.diet],['Ø Gehirnzellen',s=>s.avg.h]];
 function serTable(res){
   if(!res.length){$('serTab').innerHTML='';return}
   const f=v=>Math.abs(v)>=10?v.toFixed(0):v.toFixed(2),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -161,7 +164,7 @@ function serTable(res){
 function serEnd(text){if(serie&&serie.worker)serie.worker.terminate();serie=null;$('bSeries').textContent='Versuchsreihe starten';$('serMsg').textContent=text}
 function serStart(){
   if(serie){serEnd('Versuchsreihe abgebrochen.');return}
-  const cfg=A.S.cfg,sets=[];for(const k of['regrow','mut','cost','hunt','sex','learn','seasons','weather','kata'])if(cfg[k]!==U.DEFAULTS[k])sets.push([k,cfg[k]]);
+  const cfg=A.S.cfg,sets=[];for(const k of['regrow','mut','cost','hunt','sex','learn','seasons','weather','kata','lebensraum','klima','wasser','pflanzen'])if(cfg[k]!==U.DEFAULTS[k])sets.push([k,cfg[k]]);
   if(!sets.length){$('serMsg').textContent='Die Versuchsbedingungen sind gerade die Standardbedingungen. Ändere zuerst etwas, zum Beispiel das Beerenwachstum.';return}
   const reps=+$('sReps').value,tage=+$('sTage').value,ab=20,seeds=[];for(let i=0;i<reps;i++)seeds.push(5000+Math.floor(Math.random()*90000));
   const res=[];serie={worker:null,stop:false};$('bSeries').textContent='Abbrechen';serTable(res);

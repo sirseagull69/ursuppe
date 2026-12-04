@@ -29,4 +29,9 @@ const z=U.createWorld({seed:11});run(z,3000);const y=z.fork();z.katastrophe('feu
 check('Katastrophe wirkt nur in der Welt, in der sie ausgelöst wird',z.digest()!==y.digest());
 const lang=U.createWorld({seed:5});while(lang.stats().day<120)lang.step(1/30);const ls=lang.stats();
 check('Welt bleibt über 120 Tage bewohnt',ls.n>=12&&ls.maxGen>20,ls.n+' Wesen, Generation '+ls.maxGen+', '+ls.arten+' Arten');
+for(const k of['lebensraum','klima','wasser','pflanzen']){const w=U.createWorld({seed:13,[k]:false});while(w.stats().day<30)w.step(1/30);const st=w.stats();
+  check('Welt läuft ohne Ebene „'+k+'“',st.n>0&&st.pflanzen>0,st.n+' Wesen, '+st.pflanzen+' Pflanzen')}
+const pw=U.createWorld({seed:17});const g0=pw.S.bush.filter(b=>!b.tmp).map(b=>b.pg.gift);while(pw.stats().day<40)pw.step(1/30);
+const neu=pw.S.bush.filter(b=>!b.tmp&&b.age<200).length;
+check('Pflanzen säen sich aus und vererben ihre Gene',neu>0,neu+' junge Pflanzen, Gift im Mittel '+(g0.reduce((a,b)=>a+b,0)/g0.length).toFixed(2)+' → '+pw.stats().gift.toFixed(2));
 console.log(ok?'\nAlles in Ordnung.':'\nEs gibt Fehler.');process.exit(ok?0:1);

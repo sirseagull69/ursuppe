@@ -27,9 +27,9 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 
 ## Die Wesen
 
-- **Gehirn:** 22 Sinne, 2 bis 12 Zwischenzellen, 7 Ausgänge (Drehen, Laufen, Beißen, Merken, Paaren, Rufen, Tragen). Die Liste der Sinne steht in `src/sim.js` unter `IN`.
-- **Vererbte Gene:** Größe, Tempo, Sicht, Lebensdauer, Lernfähigkeit, Fleischanteil, Farbe, Gehirngröße und alle Verbindungen im Gehirn.
-- **Kosten:** Größe, Tempo, Sicht, Gehirnzellen, Lernfähigkeit und Rufen verbrauchen Energie. Lange Lebensdauer heißt spätere Reife und seltener Nachwuchs.
+- **Gehirn:** 29 Sinne, 2 bis 12 Zwischenzellen, 7 Ausgänge (Drehen, Laufen, Beißen, Merken, Paaren, Rufen, Tragen). Zu den Sinnen gehören Wasser, Durst, Temperatur und die Farbe der nächsten Beere. Die Liste der Sinne steht in `src/sim.js` unter `IN`.
+- **Vererbte Gene:** Größe, Tempo, Sicht, Lebensdauer, Lernfähigkeit, Fleischanteil, Wärmevorliebe, Entgiftung, Farbe, Gehirngröße und alle Verbindungen im Gehirn.
+- **Kosten:** Größe, Tempo, Sicht, Gehirnzellen, Lernfähigkeit, Entgiftung und Rufen verbrauchen Energie. Durst und eine Temperatur, die nicht zur Wärmevorliebe passt, auch. Lange Lebensdauer heißt spätere Reife und seltener Nachwuchs.
 - **Zwei Eltern:** Beide müssen wollen, reif und satt genug sein und zur selben Art gehören. Jedes Gen und jede Gehirnzelle kommt von Mutter oder Vater. Findet ein Wesen lange keinen Partner, bekommt es notfalls allein Nachwuchs.
 - **Arten:** Zwei Wesen mit genetischem Abstand ab 1 (Farbe, Größe, Fleischanteil, Lebensdauer) können sich nicht paaren.
 - **Verwandte und Rufe:** Wesen spüren, ob das nächste Wesen ihnen ähnelt oder verwandt ist, und hören hohe und tiefe Rufe anderer.
@@ -38,6 +38,12 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 - **Start:** vier Gründersippen, wahlweise mit einem kleinen Urinstinkt oder mit reinem Zufall.
 
 ## Die Umwelt
+
+- **Welt:** 384 × 240 Schritte, höchstens 330 Wesen und 760 Pflanzen.
+- **Lebensräume:** Wiese, Wald, Sumpf, Wüste und Fels, berechnet aus Höhe, Temperatur und Feuchte. Sie bestimmen Laufkosten, Tempo, Sichtweite, Durst und wie gut Pflanzen wachsen.
+- **Temperatur:** Norden kalt, Süden warm, auf Bergen kühler, dazu Jahreszeit und Wetter.
+- **Wasser:** Durst steigt mit der Zeit, schneller in Hitze, Wüste und Dürre. Getrunken wird am Ufer.
+- **Pflanzen:** Jede Pflanze hat Gene für Wärme- und Feuchtevorliebe, Wuchstempo, Samenweite, Nährwert, Gift und Farbe. Sie säen sich mit Mutation aus und sterben an Alter, falschem Klima oder Kahlfraß. Gift schützt, kostet aber Wuchstempo. Die Wesen sehen nur die Farbe, nicht das Gift.
 
 - **Jahreszeiten:** Ein Jahr dauert 16 Tage. Im Winter wachsen Beeren langsamer und das Leben kostet mehr Energie.
 - **Wetter:** Regen, Dürre und Kälte kommen und gehen.
