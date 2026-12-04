@@ -39,6 +39,8 @@ Kein Framework, kein Build-Schritt, klassische Skripte mit globalen Namen (`Ursu
 - Nach Änderungen an den Regeln der Welt einen Langlauf ohne Bild über mehrere Startnummern machen (mindestens 200 Tage) und prüfen, dass die Welt bewohnt bleibt, Generationen durchlaufen und nicht ständig Zuwanderer nötig sind. Ein Skript dafür steht in den Notizen unten.
 - Oberfläche im Browser in Desktop- und Handybreite ansehen. `UrsuppeLab.A` ist die Versuchswelt für die Konsole.
 - Balance-Erfahrungen: Winter und Dürre dürfen die Bevölkerung nicht unter etwa 20 drücken, sonst ersetzen Zuwanderer die Linien und die Evolution fängt immer wieder von vorn an.
+- Pflanzen: Kahlfraß (`hp-=.06`), Erholung (`.04*f`) und Wuchs (Faktor `2.2` in `growRate`) halten Pflanzen und Wesen im Gleichgewicht. Stärkerer Kahlfraß ließ die Pflanzen und danach die Wesen zusammenbrechen.
+- Felder, die beim Laden neu berechnet werden (Wasserabstand, Lebensräume), dürfen nur von der Karte abhängen. Ein Überlauf beim Ausfüllen hatte schon einmal dazu geführt, dass ein Abzweig anders weiterlief.
 
 Langlauf-Skript (als Datei speichern und mit `node` starten):
 
@@ -57,7 +59,7 @@ for(const seed of [1,2,3]){const w=U.createWorld({seed});
 
 ## Stand am 4. Dezember 2026
 
-Fertig: wiederholbarer Kern, zwei Eltern mit Artgrenzen, Lernen im Leben, Rufe, Tragen, Jahreszeiten, Wetter, Katastrophen, drei Inseln mit Landbrücken, Testkammer (Futtersuche, Flucht, Hindernis), Akten, Versuchsreihe, Zurückspulen, Laborbuch-Oberfläche mit Titel und Vermutung je Versuch.
+Fertig: Etappe 1 und 2 (Lebensräume, Temperatur, Durst, evolvierende Pflanzen mit Gift und Farbe, größere Welt), wiederholbarer Kern, zwei Eltern mit Artgrenzen, Lernen im Leben, Rufe, Tragen, Jahreszeiten, Wetter, Katastrophen, drei Inseln mit Landbrücken, Testkammer (Futtersuche, Flucht, Hindernis), Akten, Versuchsreihe, Zurückspulen, Laborbuch-Oberfläche mit Titel und Vermutung je Versuch.
 
 Offene Rätsel (siehe `NOTIZEN.md`): Futtersuche in der Testkammer wird über Generationen schlechter. Seit zwei Eltern entstehen kaum noch Jäger. Die Hindernis-Prüfung besteht fast niemand.
 
@@ -65,7 +67,7 @@ Offene Rätsel (siehe `NOTIZEN.md`): Futtersuche in der Testkammer wird über Ge
 
 Reihenfolge und Entwurf sind mit dem Nutzer abgestimmt. Ebene für Ebene einbauen, jede einzeln abschaltbar, nach jeder Ebene Langlauf und Selbsttest.
 
-### Etappe 1: echte Umwelt
+### Etappe 1: echte Umwelt (erledigt)
 
 - **Größere Welt:** `W`×`H` von 256×160 auf etwa 384×240, Obergrenze der Wesen entsprechend höher. Die Anzeige rechnet schon in Weltkoordinaten, die Testkammer nutzt die Mitte der Welt.
 - **Lebensräume:** aus Höhe, Temperatur (Nord-Süd-Gefälle plus Rauschen, verschoben durch die Jahreszeit) und Feuchte je Feld einen Lebensraum bestimmen: Wiese, Wald, Sumpf, Wüste, Fels. Wirkung: Laufkosten (Sumpf und Fels teuer), Sichtweite (Wald kurz), Pflanzenwuchs.
@@ -73,7 +75,7 @@ Reihenfolge und Entwurf sind mit dem Nutzer abgestimmt. Ebene für Ebene einbaue
 - **Wasser:** Durst steigt mit der Zeit, in Hitze und Wüste schneller. Trinken am Ufer. Voller Durst kostet Energie. Dafür ein Feld „Abstand zum Wasser“ vorab berechnen und beim Öffnen und Schließen der Landbrücken neu.
 - **Neue Sinne:** Wasser voraus, Wasser seitlich, Wasser nah, Durst, Unbehagen durch Temperatur.
 
-### Etappe 2: Pflanzen, die mitspielen
+### Etappe 2: Pflanzen, die mitspielen (erledigt)
 
 - Die festen Büsche werden zu Pflanzen mit eigenen Genen: Wärme- und Feuchtevorliebe, Wuchstempo, Samenweite, Nährwert, Gift (0 bis 1) und Farbe (0 bis 1).
 - Pflanzen säen sich in der Nähe aus (mit Mutation), sterben an Alter, falschem Klima oder Kahlfraß. Ein Belegungsraster begrenzt die Dichte. Pflanzen nur etwa zweimal pro Sekunde rechnen.
