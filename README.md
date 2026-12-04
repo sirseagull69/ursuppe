@@ -21,6 +21,7 @@ Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz
 - **Artenband:** Jedes Wesen als Strich nach Farbe, Lücken trennen Arten.
 - **Akten:** Markierte Wesen und ihre Nachfahren werden verfolgt, mit Geburten und Lebenden je Generation.
 - **Versuche ohne Bild:** `tools/run.js` lässt Versuch und Kontrolle mit mehreren Startnummern durchlaufen und vergleicht die Ergebnisse.
+- **Laborbuch:** Jeder Versuch hat Titel und Vermutung, die Welt ist Abbildung 1, daneben stehen Kurve, Ergebnistabelle und Protokoll. Eine Anleitung in der Oberfläche erklärt den Ablauf.
 - **Zwei Ansichten:** Die Labor-Ansicht zeichnet Wesen als Kreise in Artfarbe mit Blickrichtung, Sichtfeld, Spuren und Höhenlinien. Die Pixel-Ansicht zeigt dieselbe Welt als Pixelwelt.
 - **Konsole:** Im Browser ist `UrsuppeLab.A` die Versuchswelt und `UrsuppeLab.B` die Kontrolle.
 

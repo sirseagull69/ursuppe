@@ -12,7 +12,8 @@ const TOD={verhungert:'verhungert',alter:'an Altersschwäche gestorben',gefresse
 /* ---------- Welten ---------- */
 function setA(w){A=w;autoDay=Math.floor(w.stats().day/20)*20;viewA.setWorld(A);viewA.setZoom(zoom);const c=A.S.cfg;
   $('rRegrow').value=c.regrow;$('rMut').value=c.mut;$('rCost').value=c.cost;for(const[id,k]of CHECKS)$(id).checked=c[k];outs();
-  $('capA').textContent='Startnummer '+c.seed+(c.instinct?'':' · reiner Zufall')+(c.inseln?' · Inseln':'')}
+  $('capA').textContent='Startnummer '+c.seed+(c.instinct?'':', Start mit reinem Zufall')+(c.inseln?', mit Inseln':'');
+  $('vNr').textContent='Versuch · Startnummer '+c.seed;$('vTitel').value=A.S.meta.titel;$('vVermutung').value=A.S.meta.vermutung}
 function setB(w){B=w;$('figB').hidden=!B;$('bFork').textContent=B?'Kontrollwelt beenden':'Kontrollwelt abzweigen';$('bFork').classList.toggle('on',!!B);if(B){viewB.setWorld(B);viewB.setZoom(zoom)}if(!B&&sel&&sel.w==='B')sel=null}
 const outs=()=>{$('oRegrow').textContent=(+$('rRegrow').value)+'×';$('oMut').textContent=(+$('rMut').value)+'×';$('oCost').textContent=(+$('rCost').value)+'×'};
 function fresh(seed,instinct,inseln){setB(null);sel=null;setA(U.createWorld({seed,instinct,inseln}));save();ui();say('Neue Welt mit Startnummer '+seed+' gestartet.')}
@@ -22,15 +23,15 @@ const cur=()=>{if(!sel)return null;const w=wOf();if(!w)return null;return w.S.cr
 /* ---------- Gehirn ---------- */
 const bx=$('brain').getContext('2d');
 function brain(){
-  bx.setTransform(2,0,0,2,0,0);bx.fillStyle='#090c10';bx.fillRect(0,0,336,330);const c=cur();if(!c)return;const g=c.g,h=g.h;
+  bx.setTransform(2,0,0,2,0,0);bx.fillStyle='#ffffff';bx.fillRect(0,0,336,330);const c=cur();if(!c)return;const g=c.g,h=g.h;
   const iy=i=>11+(i<15?i:i-1)*14.6,hy=j=>165+(j-(h-1)/2)*Math.min(22,300/h),oy=k=>36+k*43,X0=104,X1=190,X2=254;bx.lineCap='round';
-  const wire=(w,s,x1,y1,x2,y2)=>{if(Math.abs(w)<.35)return;const a=clamp(Math.abs(s),.06,1);bx.strokeStyle=s>=0?`rgba(245,185,66,${a})`:`rgba(92,200,255,${a})`;bx.lineWidth=Math.min(2.5,Math.abs(w));bx.beginPath();bx.moveTo(x1,y1);bx.lineTo(x2,y2);bx.stroke()};
+  const wire=(w,s,x1,y1,x2,y2)=>{if(Math.abs(w)<.35)return;const a=clamp(Math.abs(s),.06,1);bx.strokeStyle=s>=0?`rgba(163,35,28,${a})`:`rgba(42,90,160,${a})`;bx.lineWidth=Math.min(2.5,Math.abs(w));bx.beginPath();bx.moveTo(x1,y1);bx.lineTo(x2,y2);bx.stroke()};
   for(let j=0;j<h;j++){for(let i=0;i<NI;i++)if(i!==15)wire(c.w1[j*NI+i],c.w1[j*NI+i]*c.in[i],X0,iy(i),X1,hy(j));for(let k=0;k<NO;k++)wire(c.w2[j*NO+k],c.w2[j*NO+k]*c.hid[j],X1,hy(j),X2,oy(k))}
-  const node=(x,y,v,r)=>{const a=clamp(Math.abs(v),0,1);bx.fillStyle=v>=0?`rgba(245,185,66,${.15+a*.85})`:`rgba(92,200,255,${.15+a*.85})`;bx.fillRect(x-r,y-r,r*2,r*2);bx.strokeStyle='#2a333d';bx.lineWidth=1;bx.strokeRect(x-r+.5,y-r+.5,r*2-1,r*2-1)};
-  bx.font='11px "IBM Plex Sans", system-ui, sans-serif';bx.textBaseline='middle';
-  for(let i=0;i<NI;i++){if(i===15)continue;node(X0,iy(i),c.in[i],4);bx.fillStyle='#8d9aa8';bx.textAlign='right';bx.fillText(IN[i],X0-9,iy(i))}
+  const node=(x,y,v,r)=>{const a=clamp(Math.abs(v),0,1);bx.fillStyle=v>=0?`rgba(163,35,28,${.15+a*.85})`:`rgba(42,90,160,${.15+a*.85})`;bx.fillRect(x-r,y-r,r*2,r*2);bx.strokeStyle='#15171a';bx.lineWidth=1;bx.strokeRect(x-r+.5,y-r+.5,r*2-1,r*2-1)};
+  bx.font='10px "IBM Plex Mono", monospace';bx.textBaseline='middle';
+  for(let i=0;i<NI;i++){if(i===15)continue;node(X0,iy(i),c.in[i],4);bx.fillStyle='#50565e';bx.textAlign='right';bx.fillText(IN[i],X0-9,iy(i))}
   for(let j=0;j<h;j++)node(X1,hy(j),c.hid[j],5);
-  for(let k=0;k<NO;k++){node(X2,oy(k),c.out[k],6);bx.fillStyle='#dfe6ec';bx.textAlign='left';bx.fillText(OUT[k],X2+11,oy(k))}
+  for(let k=0;k<NO;k++){node(X2,oy(k),c.out[k],6);bx.fillStyle='#15171a';bx.textAlign='left';bx.fillText(OUT[k],X2+11,oy(k))}
 }
 
 /* ---------- Tafeln ---------- */
@@ -39,7 +40,7 @@ function ui(){
   const S=A.S,st=A.stats(),sb=B?B.stats():null;
   $('cTag').textContent=st.day;$('cN').textContent=st.n;$('cArt').textContent=st.arten;$('cCarn').textContent=st.carn;$('cGen').textContent=st.maxGen;
   $('cZeit').textContent=S.cfg.seasons?st.jahreszeit+', Jahr '+st.jahr:'ohne Jahreszeiten';$('cWx').textContent=st.wetter+(st.bruecke?', Landbrücke':'');
-  const c=cur();if(sel&&!c)sel=null;$('brain').hidden=!c;$('cardBtns').hidden=!c;
+  const c=cur();if(sel&&!c)sel=null;$('figBrain').hidden=!c;$('cardBtns').hidden=!c;$('capTab').textContent=st.day;
   if(c){const g=c.g,w=wOf(),me=w.maxE(g),tage=v=>Math.round(v/U.LR/U.DAY*10)/10;
     $('card').innerHTML=`<div class="who"><b>${c.name}</b><span class="sub">${sel.w==='B'?'Kontrolle':'Versuch'} · Sippe ${c.clan} · Generation ${c.gen}</span></div>
       <div class="sub">${g.diet>=.5?'Jäger':g.diet>.2?'Allesfresser':'Pflanzenfresser'}, ${tage(c.age)} von höchstens ${tage(c.life)} Tagen alt${c.pname?', Kind von '+c.pname:''}. ${c.kids} Junge${c.kills?', '+c.kills+' Beute':''}${c.learned?', hat '+c.learned+'-mal aus Erfahrung gelernt':''}.</div>
@@ -54,12 +55,12 @@ function ui(){
         <span>Fleischanteil</span><div class="meter"><i class="d" style="width:${pct(g.diet,0,1)}%"></i></div><span class="num">${Math.round(g.diet*100)} %</span>
         <span>Gehirn</span><div class="meter"><i style="width:${pct(g.h,2,12)}%"></i></div><span class="num">${g.h} Zellen</span>
       </div>`}
-  else $('card').innerHTML='<p class="hint">Tippe ein Wesen in einer Welt an. Es wird blau markiert, und du siehst hier seine Gene und sein Gehirn.</p>';
+  else $('card').innerHTML='<p class="hint">Tippe ein Wesen in einer Welt an. Es wird rot markiert, und du siehst hier seine Gene und sein Gehirn.</p>';
   const rows=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Höchste Generation',s=>s.maxGen],['Testkammer: Futtersuche',s=>s.koennen.toFixed(1)],['Testkammer: Flucht',s=>s.flucht.toFixed(1)],['Testkammer: Hindernis',s=>s.hindernis.toFixed(1)],['Ø Größe',s=>s.avg.size.toFixed(2)],['Ø Tempo',s=>s.avg.speed.toFixed(2)],['Ø Sicht',s=>s.avg.sight.toFixed(2)],['Ø Lebensdauer',s=>s.avg.life.toFixed(2)],['Ø Lernfähigkeit',s=>s.avg.lern.toFixed(2)],['Ø Fleischanteil',s=>Math.round(s.avg.diet*100)+' %'],['Ø Gehirnzellen',s=>s.avg.h.toFixed(1)]];
   $('cmp').innerHTML=`<tr><th></th><th>Versuch</th>${sb?'<th>Kontrolle</th>':''}</tr>`+rows.map(([l,f])=>`<tr><td>${l}</td><td class="a">${f(st)}</td>${sb?'<td>'+f(sb)+'</td>':''}</tr>`).join('');
   const nv=S.novelty;$('nov').style.width=clamp(nv/.6*100,2,100)+'%';$('novT').textContent=S.snaps.length<3?'misst noch':nv>.25?'viel':nv>.09?'etwas':'kaum';
   const cl=Object.entries(S.clans).filter(e=>e[1].n>0).sort((x,y)=>y[1].n-x[1].n).slice(0,5);
-  $('clans').innerHTML=cl.map(([k,v])=>`<span><i style="background:hsl(${Math.round(v.hue)} 62% 60%)"></i>${k} · ${v.n}</span>`).join('');
+  $('clans').innerHTML=cl.map(([k,v])=>`<span><i style="background:hsl(${Math.round(v.hue)} 55% 38%)"></i>${k} · ${v.n}</span>`).join('');
   $('log').innerHTML=S.log.slice(0,18).map(l=>`<li><b>Tag ${l.d}</b><span>${l.text}</span></li>`).join('');
   const ak=A.akten();
   $('akten').innerHTML=ak.length?ak.slice().reverse().map(a=>`<li><span><b>${a.name}</b> <span class="sub">Sippe ${a.clan}, Akte seit Tag ${a.d}</span><br>${a.lebt?'lebt':'ist nach '+a.tage+' Tagen '+(TOD[a.tod]||'gestorben')+', '+a.kids+' Junge'} · ${a.nach} lebende Nachfahren${a.gens.length?'<br><span class="sub">'+a.gens.slice(0,6).map(g=>g.d+'. Generation: '+g.geb+' geboren, '+g.lebt+' leben').join(' · ')+(a.gens.length>6?' · und '+(a.gens.length-6)+' weitere Generationen':'')+'</span>':''}</span>${a.lebt?`<button class="btn small" type="button" data-show="${a.id}">Zeigen</button>`:''}</li>`).join('')
@@ -69,28 +70,31 @@ function ui(){
 }
 /* Kennzahl-Kacheln unter der Welt: aktueller Wert, Verlauf als kleine Kurve, bei Kontrollwelt deren Wert dazu */
 const KPI=[['Wesen','wesen',s=>s.n,0],['Arten','arten',s=>s.arten,0],['Jäger','jaeger',s=>s.carn,0],['Futtersuche','koennen',s=>s.koennen,1],['Lernfähigkeit','lernen',s=>s.avg.lern,2],['Gehirnzellen','gehirn',s=>s.avg.h,1]];
-function spark(d,k,mn,mx,col){if(d.length<2)return'';const t0=d[0][0],t1=Math.max(d[d.length-1][0],t0+1);return`<polyline fill="none" stroke="${col}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${d.map(r=>((r[0]-t0)/(t1-t0)*100).toFixed(1)+','+(32-(r[k]-mn)/(mx-mn)*30).toFixed(1)).join(' ')}"/>`}
+function spark(d,k,mn,mx,col,dash){if(d.length<2)return'';const t0=d[0][0],t1=Math.max(d[d.length-1][0],t0+1);return`<polyline fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="${dash||''}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${d.map(r=>((r[0]-t0)/(t1-t0)*100).toFixed(1)+','+(32-(r[k]-mn)/(mx-mn)*30).toFixed(1)).join(' ')}"/>`}
 function kpis(st,sb){
   const da=A.S.data.slice(-160),db=B?B.S.data.slice(-160):null;
   $('kpis').innerHTML=KPI.map(([l,key,f,dec])=>{const k=U.COLS.indexOf(key);let mn=1e9,mx=-1e9;for(const d of db?[da,db]:[da])for(const r of d){if(r[k]<mn)mn=r[k];if(r[k]>mx)mx=r[k]}if(dec===0)mn=Math.min(mn,0);if(!(mx-mn>1e-6))mx=mn+1;
-    return`<div class="kpi"><span class="l">${l}</span><span class="v num">${f(st).toFixed(dec)}</span><span class="c">${sb?'Kontrolle '+f(sb).toFixed(dec):''}</span><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${db?spark(db,k,mn,mx,'#9fb0c3'):''}${spark(da,k,mn,mx,'#f5b942')}</svg></div>`}).join('')}
-function band(){const c=$('band').getContext('2d');c.setTransform(2,0,0,2,0,0);c.fillStyle='#090c10';c.fillRect(0,0,336,28);
-  for(const w of A.S.cr){const x=Math.round(w.g.hue/360*332)+1,h=6+w.g.size*10;c.fillStyle=`hsla(${Math.round(w.g.hue)},68%,62%,.85)`;c.fillRect(x,27-h,2,h);if(w.g.diet>=.5){c.fillStyle='#ff6b6b';c.fillRect(x,27-h-3,2,3)}}}
+    return`<div class="kpi"><span class="l">${l}</span><span class="v num">${f(st).toFixed(dec)}</span><span class="c">${sb?'Kontrolle '+f(sb).toFixed(dec):''}</span><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">${db?spark(db,k,mn,mx,'#6b727a','3 3'):''}${spark(da,k,mn,mx,'#a3231c')}</svg></div>`}).join('')}
+function band(){const c=$('band').getContext('2d');c.setTransform(2,0,0,2,0,0);c.fillStyle='#ffffff';c.fillRect(0,0,336,28);
+  for(const w of A.S.cr){const x=Math.round(w.g.hue/360*332)+1,h=6+w.g.size*10;c.fillStyle=`hsla(${Math.round(w.g.hue)},55%,38%,.9)`;c.fillRect(x,27-h,2,h);if(w.g.diet>=.5){c.fillStyle='#a3231c';c.fillRect(x,27-h-3,2,3)}}}
 function listAuto(){$('auto').innerHTML=auto.length?auto.map((p,i)=>`<li><span>${p.name}</span><button class="btn small" type="button" data-auto="${i}">Zurückspulen</button></li>`).join('')
     :'<li><span class="hint">Alle 20 Tage merkt sich das Labor von selbst einen Stand, die letzten acht bleiben bis zum Schließen der Seite. Damit kannst du zurückspulen.</span></li>'}
 function chart(){
-  const key=$('metric').value,k=U.COLS.indexOf(key),c=$('chart').getContext('2d'),da=A.S.data.slice(-300),db=B?B.S.data.slice(-300):null,Wd=336,Hd=140;
-  c.setTransform(2,0,0,2,0,0);c.fillStyle='#090c10';c.fillRect(0,0,Wd,Hd);
-  $('chartLegend').innerHTML='<span><i style="background:#f5b942"></i>Versuch</span>'+(B?'<span><i style="background:#9fb0c3"></i>Kontrolle</span>':'');
+  const sel0=$('metric'),key=sel0.value,k=U.COLS.indexOf(key),c=$('chart').getContext('2d'),da=A.S.data.slice(-300),db=B?B.S.data.slice(-300):null,Wd=336,Hd=150;
+  c.setTransform(2,0,0,2,0,0);c.fillStyle='#ffffff';c.fillRect(0,0,Wd,Hd);c.setLineDash([]);
+  $('capChart').textContent=sel0.options[sel0.selectedIndex].text;
+  $('chartLegend').innerHTML='<span class="legend"><span><i style="border-color:#a3231c"></i>Versuch</span>'+(B?'<span><i style="border-color:#15171a;border-top-style:dashed"></i>Kontrolle</span>':'')+'</span>';
+  const L=36,R=8,T=8,Bm=20,pw=Wd-L-R,ph=Hd-T-Bm;
+  c.strokeStyle='#15171a';c.lineWidth=1;c.beginPath();c.moveTo(L+.5,T);c.lineTo(L+.5,T+ph+.5);c.lineTo(Wd-R,T+ph+.5);c.stroke();
   if(da.length<2)return;let mx=-1e9,mn=1e9;for(const d of db?[da,db]:[da])for(const r of d){if(r[k]>mx)mx=r[k];if(r[k]<mn)mn=r[k]}
   if(['wesen','jaeger','arten','koennen','flucht','hindernis','getragen'].includes(key))mn=0;if(mx-mn<1e-6)mx=mn+1;
-  const L=36,R=6,T=8,Bm=18,pw=Wd-L-R,ph=Hd-T-Bm,f=v=>Math.abs(v)>=10||Number.isInteger(v)?String(Math.round(v)):v.toFixed(2);
-  c.font='9px "IBM Plex Mono",monospace';c.textBaseline='middle';c.lineWidth=1;
-  for(let i=0;i<=4;i++){const y=Math.round(T+ph*i/4)+.5;c.strokeStyle='#18202a';c.beginPath();c.moveTo(L,y);c.lineTo(Wd-R,y);c.stroke();c.fillStyle='#8d9aa8';c.textAlign='right';c.fillText(f(mx-(mx-mn)*i/4),L-5,y)}
-  const t0=da[0][0],t1=Math.max(da[da.length-1][0],t0+1);
-  c.fillStyle='#8d9aa8';c.textAlign='left';c.fillText('Tag '+da[0][1],L,Hd-7);c.textAlign='right';c.fillText('Tag '+da[da.length-1][1],Wd-R,Hd-7);
-  const line=(d,col)=>{c.strokeStyle=col;c.lineWidth=1.5;c.lineJoin='round';c.beginPath();let first=true;for(const r of d){if(r[0]<t0)continue;const x=L+(r[0]-t0)/(t1-t0)*pw,y=T+ph-(r[k]-mn)/(mx-mn)*ph;first?c.moveTo(x,y):c.lineTo(x,y);first=false}c.stroke()};
-  if(db)line(db,'#9fb0c3');line(da,'#f5b942')}
+  const f=v=>Math.abs(v)>=10||Number.isInteger(v)?String(Math.round(v)):v.toFixed(2);
+  c.font='9px "IBM Plex Mono",monospace';c.textBaseline='middle';c.fillStyle='#15171a';
+  for(let i=0;i<=3;i++){const y=Math.round(T+ph*i/3)+.5;if(i<3){c.strokeStyle='#e4e6e3';c.beginPath();c.moveTo(L+1,y);c.lineTo(Wd-R,y);c.stroke()}c.strokeStyle='#15171a';c.beginPath();c.moveTo(L-3,y);c.lineTo(L,y);c.stroke();c.textAlign='right';c.fillText(f(mx-(mx-mn)*i/3),L-6,y)}
+  const t0=da[0][0],t1=Math.max(da[da.length-1][0],t0+1),d0=da[0][1],d1=da[da.length-1][1];
+  for(let i=0;i<=3;i++){const x=Math.round(L+pw*i/3)+.5;c.beginPath();c.moveTo(x,T+ph);c.lineTo(x,T+ph+3);c.stroke();c.textAlign=i===0?'left':i===3?'right':'center';c.fillText(String(Math.round(d0+(d1-d0)*i/3)),x,Hd-7)}
+  const line=(d,col,dash,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.setLineDash(dash);c.beginPath();let first=true;for(const r of d){if(r[0]<t0)continue;const x=L+(r[0]-t0)/(t1-t0)*pw,y=T+ph-(r[k]-mn)/(mx-mn)*ph;first?c.moveTo(x,y):c.lineTo(x,y);first=false}c.stroke();c.setLineDash([])};
+  if(db)line(db,'#15171a',[4,3],1.1);line(da,'#a3231c',[],1.6)}
 function listProben(){
   $('proben').innerHTML=proben.length?proben.map((p,i)=>`<li><span>${p.name}</span><span class="bar"><button class="btn small" type="button" data-load="${i}">Laden</button><button class="btn small" type="button" data-del="${i}">Löschen</button></span></li>`).join('')
     :'<li><span class="hint">Noch keine Probe. „Probe einfrieren" hält den jetzigen Stand fest, damit du später von dort neu starten kannst.</span></li>'}
@@ -134,6 +138,8 @@ $('kata').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!
 $('metric').addEventListener('change',chart);
 $('bCsv').addEventListener('click',async()=>{const t=A.csv();try{await navigator.clipboard.writeText(t);say('Messdaten kopiert ('+A.S.data.length+' Zeilen). In eine Tabelle einfügen, Trennzeichen ist das Semikolon.')}
   catch(e){const o=$('csvOut');o.hidden=false;o.value=t;o.focus();o.select();say('Kopieren wurde blockiert. Die Daten stehen im Feld unter dem Knopf, dort markieren und kopieren.')}});
+
+$('vTitel').addEventListener('input',()=>A.setMeta('titel',$('vTitel').value));$('vVermutung').addEventListener('input',()=>A.setMeta('vermutung',$('vVermutung').value));
 
 /* ---------- Reiter, Ansicht, Ebenen ---------- */
 function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(s=>{s.hidden=s.dataset.tab!==t})}

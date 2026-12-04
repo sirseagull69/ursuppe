@@ -215,13 +215,15 @@ function createWorld(cfg,saved){
     if(n)for(const k in a)a[k]/=n;const yp=(S.t/DAY/YEAR)%1;
     return{n,carn,maxGen,avg:a,day:day(),arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,wetter:WETTER[S.wx.k],jahreszeit:S.cfg.seasons?['Frühling','Sommer','Herbst','Winter'][Math.floor(((yp+.875)%1)*4)]:'keine',jahr:Math.floor(S.t/DAY/YEAR)+1,bruecke:S.bridge>0}}
   function drop(x,y){if(!isLand(x,y))return false;S.bush.push({x,y,n:4,t:0,tmp:true});return true}
+  /* Titel und Vermutung des Versuchs: reine Notiz, ohne Einfluss auf den Verlauf */
+  function setMeta(k,v){S.meta[k]=String(v).slice(0,300)}
   function setCfg(k,v,label){if(S.cfg[k]===v)return;S.cfg[k]=v;if(label)log('Eingriff: '+label)}
   /* Akte: ein Wesen markieren und seine Nachfahren verfolgen */
   function mark(id){const c=S.cr.find(c=>c.id===id);if(!c||S.akten.some(a=>a.id===id))return false;if(S.akten.length>=6)S.akten.shift();S.akten.push({id,name:c.name,clan:c.clan,d:day(),tod:'',tage:0,kids:0,geb:[]});c.marks.push({id,d:0});return true}
   function akten(){return S.akten.map(a=>{let nach=0,lebt=false;const leb=[];for(const c of S.cr){if(c.id===a.id){lebt=true;continue}const m=c.marks.find(q=>q.id===a.id);if(m){nach++;leb[m.d]=(leb[m.d]||0)+1}}
     const gens=[];for(let d=1;d<Math.max(a.geb.length,leb.length);d++)gens.push({d,geb:a.geb[d]||0,lebt:leb[d]||0});return Object.assign({},a,{lebt,nach,gens})})}
   function serialize(){
-    return{v:4,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,kday:S.kday,wx:S.wx,fx:S.fx,bridge:S.bridge,nextBridge:S.nextBridge,arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
+    return{v:4,cfg:S.cfg,map:S.map,rng:rng.get(),t:S.t,nextId:S.nextId,log:S.log,data:S.data,snaps:S.snaps,clans:S.clans,rec:S.rec,cnt:S.cnt,novelty:S.novelty,floorT:S.floorT,sampT:S.sampT,snapT:S.snapT,testT:S.testT,meta:S.meta,kday:S.kday,wx:S.wx,fx:S.fx,bridge:S.bridge,nextBridge:S.nextBridge,arten:S.arten,koennen:S.koennen,flucht:S.flucht,hindernis:S.hindernis,akten:S.akten,score:S.score,bush:S.bush,meat:S.meat,
       cr:S.cr.map(c=>{const o={id:c.id,name:c.name,clan:c.clan,gen:c.gen,g:c.g,x:c.x,y:c.y,a:c.a,e:c.e,age:c.age,life:c.life,cd:c.cd,rcd:c.rcd,kids:c.kids,kills:c.kills,eaten:c.eaten,learned:c.learned,carry:c.carry,ph:c.ph,v:c.v,hit:c.hit,ate:c.ate,fresh:c.fresh,call:c.call,grow:c.grow,mid:c.mid,fid:c.fid,pname:c.pname,marks:c.marks,mem:c.mem,act:c.act,o4:c.out[4]};
         if(c.w1!==c.g.w1){o.w1=c.w1;o.w2=c.w2}return o})}}
   function csv(){return COLS.join(';')+'\n'+S.data.map(r=>r.join(';')).join('\n')}
@@ -230,12 +232,12 @@ function createWorld(cfg,saved){
   if(saved){
     if(saved.v!==4||!saved.cr||!saved.map)throw new Error('Speicherstand aus einer älteren Version, er lässt sich nicht laden');
     const d=JSON.parse(JSON.stringify(saved));
-    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,kday:d.kday,wx:d.wx,fx:d.fx,bridge:d.bridge||0,nextBridge:d.nextBridge||(d.t+DAY*40),arten:d.arten,koennen:d.koennen,flucht:d.flucht||0,hindernis:d.hindernis||0,akten:d.akten,score:d.score,deathT:0,dead:0};
+    S={cfg:Object.assign({},DEFAULTS,d.cfg),map:d.map,t:d.t,nextId:d.nextId,cr:[],bush:d.bush,meat:d.meat,log:d.log,data:d.data,snaps:d.snaps,clans:d.clans,rec:d.rec,cnt:d.cnt,novelty:d.novelty,floorT:d.floorT,sampT:d.sampT,snapT:d.snapT,testT:d.testT,meta:d.meta||{titel:'',vermutung:''},kday:d.kday,wx:d.wx,fx:d.fx,bridge:d.bridge||0,nextBridge:d.nextBridge||(d.t+DAY*40),arten:d.arten,koennen:d.koennen,flucht:d.flucht||0,hindernis:d.hindernis||0,akten:d.akten,score:d.score,deathT:0,dead:0};
     for(const a of S.akten)if(!a.geb)a.geb=[];for(const o of d.cr)o.marks=(o.marks||[]).map(m=>typeof m==='number'?{id:m,d:1}:m);
     rng.set(d.rng);fillMap();for(const o of d.cr){const c=runtime(o);c.out[4]=o.o4||0;delete c.o4;S.cr.push(c)}
   }else{
     const c=Object.assign({},DEFAULTS,cfg);rng.set(c.seed);
-    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0,trag:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],bridge:0,nextBridge:DAY*45,arten:1,koennen:0,flucht:0,hindernis:0,akten:[],score:0,deathT:0,dead:0};
+    S={cfg:c,map:[0,0],t:0,nextId:1,cr:[],bush:[],meat:[],log:[],data:[],snaps:[],clans:{},rec:{gen:1,brain:6,carn:false,kill:false,pop:0,old:0,arten:1},cnt:{geburt:0,klon:0,verhungert:0,alter:0,gefressen:0,katastrophe:0,trag:0},novelty:0,floorT:0,sampT:0,snapT:150,testT:0,kday:1,wx:{k:'normal',until:DAY*3},fx:[],bridge:0,nextBridge:DAY*45,meta:{titel:'',vermutung:''},arten:1,koennen:0,flucht:0,hindernis:0,akten:[],score:0,deathT:0,dead:0};
     if(c.scenario){
       /* Testkammer: flache Arena, 10 Beeren an festen Plätzen, ein einzelnes Wesen, keine Fortpflanzung */
       const kind=c.scenario.kind||'futter';
@@ -254,7 +256,7 @@ function createWorld(cfg,saved){
       log(c.start+' Wesen in vier Sippen erwachen'+(c.instinct?' mit einem Urinstinkt':' ohne jedes Vorwissen'));
     }
   }
-  return{W,H,NI,NO,DAY,YEAR,LR,hm,step,stats,drop,setCfg,katastrophe:(k,x,y)=>katastrophe(k,x,y,true),ability,mark,akten,serialize,csv,digest,isLand,maxE,fork:()=>createWorld(null,serialize()),get S(){return S}}}
+  return{W,H,NI,NO,DAY,YEAR,LR,hm,step,stats,drop,setCfg,setMeta,katastrophe:(k,x,y)=>katastrophe(k,x,y,true),ability,mark,akten,serialize,csv,digest,isLand,maxE,fork:()=>createWorld(null,serialize()),get S(){return S}}}
 
 const Ursuppe={createWorld,dist,DEFAULTS,COLS,IN,OUT,W,H,NI,NO,DAY,YEAR,LR};
 if(typeof module!=='undefined'&&module.exports)module.exports=Ursuppe;else root.Ursuppe=Ursuppe;
