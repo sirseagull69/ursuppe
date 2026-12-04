@@ -49,6 +49,7 @@
         <canvas id="worldB" width="256" height="160" aria-label="Kontrollwelt. Wesen antippen zum Beobachten."></canvas>
       </figure>
     </div>
+    <div class="kpis" id="kpis" aria-label="Kennzahlen der Versuchswelt"></div>
     <div class="bar">
       <button class="btn" id="bFork" type="button">Kontrollwelt abzweigen</button>
       <button class="btn" id="bFreeze" type="button">Probe einfrieren</button>
@@ -62,9 +63,9 @@
       <button class="btn" id="bNeuX" type="button">Abbrechen</button>
       <p class="hint">Gleiche Startnummer ergibt exakt dieselbe Welt und denselben Verlauf. Die jetzige Welt geht verloren, außer du frierst vorher eine Probe ein.</p>
     </form>
-    <p class="status" id="msg">Wesen antippen: beobachten. Freie Fläche im Versuch antippen: Beeren streuen. In der Labor-Ansicht ist jedes Wesen ein Kreis in der Farbe seiner Art, der Strich zeigt die Blickrichtung, ein roter Rand markiert Jäger.</p>
+    <p class="status" id="msg">Wesen antippen: beobachten. Freie Fläche im Versuch antippen: Beeren streuen. In der Labor-Ansicht ist jedes Wesen ein Punkt in der Farbe seiner Art, der Strich zeigt die Blickrichtung, ein roter Ring markiert Jäger.</p>
     <ul class="key" aria-label="Zeichenerklärung">
-      <li><i class="k-w"></i>Wesen</li><li><i class="k-j"></i>Jäger</li><li><i class="k-b"></i>Busch mit Beeren</li><li><i class="k-f"></i>Fleisch</li><li><i class="k-s"></i>Sichtfeld</li><li><i class="k-r"></i>Ruf</li>
+      <li><i class="k-w"></i>Wesen</li><li><i class="k-j"></i>Jäger</li><li><i class="k-b"></i>Busch, Punkte daneben sind Beeren</li><li><i class="k-f"></i>Fleisch</li><li><i class="k-s"></i>Sichtfeld</li><li><i class="k-r"></i>Ruf</li>
     </ul>
   </div>
 
