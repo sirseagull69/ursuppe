@@ -1,73 +1,56 @@
-# Ursuppe
+# Ursuppe · Menschheit
 
-Ein Labor für künstliches Leben. Kleine Pixelwesen mit eigenem neuronalen Netz leben in einer Welt, fressen, vermehren sich, mutieren und sterben. Niemand bewertet sie: Wer überlebt und Nachwuchs bekommt, gibt seine Gene weiter. Was dabei entsteht, soll hier untersucht werden.
+Eine wachsende Zivilisation als Labor. Auf einer Insel leben am Anfang drei oder vier Sippen von Jägern und Sammlern. Jeder Mensch wird einzeln gerechnet: Er arbeitet, isst, lernt, bekommt Kinder, wird krank und stirbt. Aus den Sippen werden Dörfer und Städte, aus Zufallsfunden bei der Arbeit Erfindungen. Hunger, Seuchen, Holzmangel, Kälte und Krieg entstehen von selbst aus den Regeln. Du kannst zuschauen, eingreifen und mit einer Kontrollwelt prüfen, was dein Eingriff verändert.
 
-## Starten
+Öffnen: `index.html` direkt im Browser, oder über GitHub Pages: https://sirseagull69.github.io/ursuppe/
+Mit `?welt=123` am Ende der Adresse startet eine bestimmte Welt. Gleiche Nummer, gleiche Geschichte, solange niemand eingreift.
 
-- **Im Browser:** `index.html` öffnen. Kein Build, keine Abhängigkeiten.
-- **Ohne Bild (schnell):** `node tools/run.js --tage 150 --ab 30 --wiederholungen 5 --set regrow=0.5`
-- **Selbsttest:** `node tools/test.js`
+Das frühere Evolutions-Labor (Wesen mit kleinen Gehirnen) liegt unverändert in `evolution/`.
 
-## Was das Labor kann
+## Was es gibt
 
-- **Wiederholbar:** Jede Welt hat eine Startnummer. Gleiche Startnummer und gleiche Bedingungen ergeben exakt denselben Verlauf.
-- **Kontrollwelt:** Eine Welt lässt sich jederzeit abzweigen. Beide Kopien laufen identisch weiter, bis im Versuch eine Bedingung geändert wird.
-- **Versuchsbedingungen:** Beerenwachstum, Mutationen, Energieverbrauch, dazu Schalter für Angriffe, zwei Eltern, Lernen, Jahreszeiten, Wetter und Katastrophen.
-- **Proben einfrieren:** Ein Stand der Welt wird festgehalten und kann später wieder geladen werden.
-- **Messdaten:** Bevölkerung, Arten, Geburten, Todesursachen, Durchschnittsgene und Können werden laufend aufgezeichnet und lassen sich als CSV kopieren.
-- **Testkammer:** Drei genormte Prüfungen für ein einzelnes Wesen: Futtersuche (10 Beeren in fester Zeit), Flucht vor einem Prüf-Jäger, Beeren hinter einem Hindernis. Die Welt prüft regelmäßig eine Stichprobe, so lässt sich Können über Generationen vergleichen.
-- **Versuchsreihe:** Die jetzigen Versuchsbedingungen werden mit mehreren frischen Welten im Hintergrund gegen die Standardbedingungen geprüft, mit Urteil je Messgröße.
-- **Zurückspulen:** Alle 20 Tage merkt sich das Labor einen Stand, die letzten acht lassen sich wieder laden.
-- **Artenband:** Jedes Wesen als Strich nach Farbe, Lücken trennen Arten.
-- **Akten:** Markierte Wesen und ihre Nachfahren werden verfolgt, mit Geburten und Lebenden je Generation.
-- **Versuche ohne Bild:** `tools/run.js` lässt Versuch und Kontrolle mit mehreren Startnummern durchlaufen und vergleicht die Ergebnisse.
-- **Laborbuch:** Jeder Versuch hat Titel und Vermutung, die Welt ist Abbildung 1, daneben stehen Kurve, Ergebnistabelle und Protokoll. Eine Anleitung in der Oberfläche erklärt den Ablauf.
-- **Zwei Ansichten:** Die Labor-Ansicht zeichnet Wesen als Kreise in Artfarbe mit Blickrichtung, Sichtfeld, Spuren und Höhenlinien. Die Pixel-Ansicht zeigt dieselbe Welt als Pixelwelt.
-- **Konsole:** Im Browser ist `UrsuppeLab.A` die Versuchswelt und `UrsuppeLab.B` die Kontrolle.
+**Welt.** Pixelkarte der Insel mit Wiesen, Wäldern, Steppe, Hügeln, Gebirge, Flüssen und Erzen. Felder, Häuser, Stadtmauern und Handelswege erscheinen, wo die Menschen sie anlegen. Abgeholzter Wald wird sichtbar zu Wiese und wächst langsam nach. Rote gestrichelte Ringe markieren akute Probleme.
 
-## Die Wesen
+**Lagebericht.** Ein Ort antippen: Volk, Menschen, Probleme mit Schwere, woran gearbeitet wird, Vorräte, was die Menschen dort können. Dazu die Eingriffe.
 
-- **Gehirn:** 29 Sinne, 2 bis 12 Zwischenzellen, 7 Ausgänge (Drehen, Laufen, Beißen, Merken, Paaren, Rufen, Tragen). Zu den Sinnen gehören Wasser, Durst, Temperatur und die Farbe der nächsten Beere. Die Liste der Sinne steht in `src/sim.js` unter `IN`.
-- **Vererbte Gene:** Größe, Tempo, Sicht, Lebensdauer, Lernfähigkeit, Fleischanteil, Wärmevorliebe, Entgiftung, Farbe, Gehirngröße und alle Verbindungen im Gehirn.
-- **Kosten:** Größe, Tempo, Sicht, Gehirnzellen, Lernfähigkeit, Entgiftung und Rufen verbrauchen Energie. Durst und eine Temperatur, die nicht zur Wärmevorliebe passt, auch. Lange Lebensdauer heißt spätere Reife und seltener Nachwuchs.
-- **Zwei Eltern:** Beide müssen wollen, reif und satt genug sein und zur selben Art gehören. Jedes Gen und jede Gehirnzelle kommt von Mutter oder Vater. Findet ein Wesen lange keinen Partner, bekommt es notfalls allein Nachwuchs.
-- **Arten:** Zwei Wesen mit genetischem Abstand ab 1 (Farbe, Größe, Fleischanteil, Lebensdauer) können sich nicht paaren.
-- **Verwandte und Rufe:** Wesen spüren, ob das nächste Wesen ihnen ähnelt oder verwandt ist, und hören hohe und tiefe Rufe anderer.
-- **Tragen:** Wesen können eine Beere aufheben statt sie zu fressen und woanders ablegen. Abgelegte Beeren bleiben einige Tage liegen. Damit sind Vorräte und Füttern möglich, ob sie entstehen, entscheidet die Evolution.
-- **Lernen:** Nach guten Erfahrungen (Futter, Paarung) wird verstärkt, was gerade im Gehirn aktiv war, nach schlechten (Biss) abgeschwächt. Gelerntes wird nicht vererbt, die Lernfähigkeit schon.
-- **Start:** vier Gründersippen, wahlweise mit einem kleinen Urinstinkt oder mit reinem Zufall.
+**Dorf aus der Nähe.** Ort zweimal antippen oder „Ins Dorf schauen“: jeder Mensch als kleine Figur, die zur Arbeit geht (Feld, Wald, Erz, Baustelle) und zurück. Einen Menschen antippen: Name, Alter, Familie, was er kann, wie satt und gesund er ist, und ein Gedanke, der aus seiner Lage kommt.
 
-## Die Umwelt
+**Zeitalter.** Leiste von Feuer bis Strom. Für jedes Volk steht dort, wie weit es ist. Mühlen, Dampf und Strom sind noch nicht gebaut und grau.
 
-- **Welt:** 384 × 240 Schritte, höchstens 330 Wesen und 760 Pflanzen.
-- **Lebensräume:** Wiese, Wald, Sumpf, Wüste und Fels, berechnet aus Höhe, Temperatur und Feuchte. Sie bestimmen Laufkosten, Tempo, Sichtweite, Durst und wie gut Pflanzen wachsen.
-- **Temperatur:** Norden kalt, Süden warm, auf Bergen kühler, dazu Jahreszeit und Wetter.
-- **Wasser:** Durst steigt mit der Zeit, schneller in Hitze, Wüste und Dürre. Getrunken wird am Ufer.
-- **Pflanzen:** Jede Pflanze hat Gene für Wärme- und Feuchtevorliebe, Wuchstempo, Samenweite, Nährwert, Gift und Farbe. Sie säen sich mit Mutation aus und sterben an Alter, falschem Klima oder Kahlfraß. Gift schützt, kostet aber Wuchstempo. Die Wesen sehen nur die Farbe, nicht das Gift.
+**Chronik.** Die Geschichte der Welt in Einträgen, die aktuelle Krise oben, daneben die Bevölkerung je Volk und was die Welt weiß oder vergessen hat.
 
-- **Jahreszeiten:** Ein Jahr dauert 16 Tage. Im Winter wachsen Beeren langsamer und das Leben kostet mehr Energie.
-- **Wetter:** Regen, Dürre und Kälte kommen und gehen.
-- **Katastrophen:** Feuer, Seuche (trifft einander ähnliche Wesen), Kälteeinbruch, lange Dürre und Meteor, zufällig oder per Knopf.
-- **Inseln:** Meeresarme teilen die Welt in drei Teile, die Wesen können nicht schwimmen. Alle 40 bis 80 Tage sinkt das Meer für einige Tage und Landbrücken verbinden die Inseln. So können getrennte Arten entstehen und wieder aufeinandertreffen.
+**Versuch.** „Versuch starten“ zweigt eine exakte Kopie der Welt ab. Eingriffe wirken danach nur in der Versuchswelt. Der Reiter „Versuch“ zeigt beide Welten nebeneinander, wann was erfunden wurde und einen Zwischenstand in Worten.
+
+## Die Regeln der Welt
+
+- **Ein Schritt ist ein Monat.** Jahreszeiten bestimmen, wie viel wildes Essen nachwächst und wann geerntet wird (September). Jedes Jahr wird das Wetter neu gewürfelt, manchmal gibt es eine Dürre.
+- **Arbeit.** Erwachsene werden je Monat verteilt: erst so viele aufs Essen, wie nach dem bisherigen Ertrag nötig sind, dann Holz, Bauen, Töpfern, Bergbau, Schmieden. Kinder spielen und lernen, Alte erzählen.
+- **Essen.** Sammeln und Jagen leert die Felder der Umgebung, sie wachsen nach. Mit Ackerbau gibt es Felder, die den Boden auslaugen und brachliegen müssen. Vorräte verderben, mit Töpferei langsamer.
+- **Holz.** Für Feuer im Winter, Häuser und später Öfen. Holzfällen frisst den Wald, er wächst nur langsam nach.
+- **Krankheit.** Seuchen brechen in dichten Siedlungen aus, besonders ohne Brunnen und mit Vieh. Händler tragen sie weiter. Wer überlebt, ist eine Weile geschützt.
+- **Kinder und Tod.** Paare bekommen Kinder, wenn genug Essen da ist und es nicht zu eng ist. Säuglinge und Alte sterben leichter, Hunger und Kälte töten.
+- **Erfindungen.** Wer bei passender Arbeit ist, das nötige Vorwissen hat und die Gegend die Rohstoffe hergibt, kann etwas entdecken. Kinder lernen von den Eltern, alle ein wenig von allen, Handel trägt Wissen zu anderen Orten. Stirbt der Letzte, der etwas kann, ist es vergessen. Mit Schrift geht nichts mehr verloren.
+- **Siedlungen.** Sippen ziehen weiter, wenn die Gegend leer gegessen ist. Mit Ackerbau werden sie sesshaft. Große Dörfer werden zu Städten (mit Bronze, Schrift oder Mauerwerk). Zu große Orte spalten sich, bei Hunger fliehen Familien zu Verwandten oder suchen neues Land.
+- **Völker.** Orte desselben Volks handeln. Bei verschiedenen Völkern wächst bei Knappheit die Spannung, bis es Überfälle gibt. Handel baut die Spannung wieder ab. Mit Booten reichen Kontakte übers Wasser, mit dem Rad weiter übers Land.
+- **Stirbt die Menschheit ganz aus,** landen nach zehn Jahren Fremde mit Booten an.
+
+### Erfindungen
+
+Feuer, Steinwerkzeug, Speer, Kleidung aus Fell, Hütten, Ackerbau, Töpferei, Viehzucht, Brunnen, Kupfer, Bronze, Rad, Schrift, Pflug, Heilkräuter, Eisen, Mauerwerk, Bewässerung, Boote. Jede hat einen Preis oder eine Bedingung: Viehzucht bringt Seuchen, Eisen braucht viel Holz, Schrift braucht große Orte, Kupfer und Eisen brauchen Erz in der Nähe oder Handel.
+
+### Eingriffe
+
+Regen schicken, Seuche heilen, Wald nachwachsen lassen, Wissen schenken.
 
 ## Aufbau
 
 | Datei | Aufgabe |
 | --- | --- |
-| `src/sim.js` | Simulationskern, ohne Anzeige, läuft im Browser und in Node |
-| `src/view.js` | Anzeige einer Welt mit Zoom und Kamera: Labor-Ansicht (Vektor) und Pixel-Ansicht |
-| `src/lab.js` | Labor-Oberfläche |
-| `src/worker.js` | Versuchsreihe im Hintergrund |
-| `tools/run.js` | Versuche ohne Bild |
-| `tools/test.js` | Prüft Wiederholbarkeit, Abzweigen, Testkammer und Bewohnbarkeit |
+| `src/welt.js` | Simulationskern. Kein DOM, läuft im Browser und in Node. |
+| `src/karte.js` | Zeichnung: Pixel-Weltkarte und Dorfansicht |
+| `src/app.js` | Oberfläche: Lagebericht, Zeitalter, Chronik, Versuch |
+| `tools/test.js` | Selbsttest (`node tools/test.js`) |
+| `tools/lauf.js` | Langlauf ohne Bild (`node tools/lauf.js 3 1500`) |
+| `evolution/` | das frühere Evolutions-Labor |
 
-## Laborbuch
-
-Beobachtungen, offene Fragen und Ideen für Versuche stehen in `NOTIZEN.md`.
-
-## Geplant
-
-1. Nester und feste Reviere
-2. Größere Welt mit Kamera über mehrere Bildschirme
-3. Gezeichneter Stammbaum zu einer Akte
-4. Dauerlauf als Desktop-App, mehrere Welten parallel
+Kein Framework, kein Build. Gespeichert wird im Browser, alte Stände anderer Versionen werden abgelehnt.

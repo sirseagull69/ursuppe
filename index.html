@@ -3,198 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ursuppe Labor</title>
+<title>Ursuppe · Menschheit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app">
-<aside class="side">
-  <div class="brand">Ursuppe <span>Laborbuch</span></div>
-  <nav class="tabs" id="tabs" aria-label="Bereiche">
-    <button type="button" data-tab="daten" aria-pressed="true">Auswertung</button><button type="button" data-tab="wesen" aria-pressed="false">Wesen</button><button type="button" data-tab="bedingungen" aria-pressed="false">Bedingungen</button><button type="button" data-tab="reihe" aria-pressed="false">Versuchsreihe</button><button type="button" data-tab="akten" aria-pressed="false">Akten</button><button type="button" data-tab="proben" aria-pressed="false">Proben</button><button type="button" data-tab="chronik" aria-pressed="false">Protokoll</button><button type="button" data-tab="anleitung" aria-pressed="false">Anleitung</button>
-  </nav>
-  <div class="bar side-btns">
-    <button class="btn" id="bFork" type="button">Kontrollwelt abzweigen</button>
-    <button class="btn" id="bFreeze" type="button">Probe einfrieren</button>
-    <button class="btn" id="bNeu" type="button">Neue Welt</button>
-  </div>
-</aside>
-
-<main class="page">
-  <header class="top">
-    <p class="meta">Tag <b id="cTag">1</b> · <b id="cN">0</b> Wesen · <b id="cArt">1</b> Arten · <b id="cCarn">0</b> Jäger · Generation <b id="cGen">1</b> · <span id="cZeit">Frühling</span> · Wetter <span id="cWx">ruhig</span></p>
-    <div class="tools">
-      <button class="btn go" id="bPlay" type="button">Pause</button>
+<div class="seite">
+  <header class="kopf">
+    <div class="marke"><b>Ursuppe</b><span>Menschheit</span></div>
+    <p class="meta" id="meta"></p>
+    <div class="werkzeug">
+      <button class="knopf voll" id="bPlay" type="button">Pause</button>
       <div class="seg" role="group" aria-label="Tempo">
-        <button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="4" aria-pressed="false">4×</button><button type="button" data-sp="16" aria-pressed="false">16×</button><button type="button" data-sp="0" aria-pressed="false">Max</button>
+        <button type="button" data-sp="1" aria-pressed="false">1 Jahr/s</button><button type="button" data-sp="10" aria-pressed="true">10</button><button type="button" data-sp="100" aria-pressed="false">100</button><button type="button" data-sp="0" aria-pressed="false">Max</button>
       </div>
-      <div class="seg" role="group" aria-label="Zoom">
-        <button type="button" id="bZoomOut" aria-label="Herauszoomen">−</button><button type="button" id="bZoomIn" aria-label="Hineinzoomen">+</button>
-      </div>
-      <div class="seg" role="group" aria-label="Ansicht">
-        <button type="button" data-mode="labor" aria-pressed="true">Zeichnung</button><button type="button" data-mode="pixel" aria-pressed="false">Pixel</button>
-      </div>
-      <label class="check" for="lTrail"><input id="lTrail" type="checkbox"> Spuren</label>
-      <label class="check" for="lSight"><input id="lSight" type="checkbox" checked> Sichtfeld</label>
+      <button class="knopf rot" id="bVersuch" type="button">Versuch starten</button>
+      <button class="knopf" id="bNeu" type="button">Neue Welt</button>
     </div>
   </header>
 
   <form class="neu" id="neu" hidden>
-    <label for="seed">Startnummer <input id="seed" type="number" min="1" max="999999" value="1" inputmode="numeric"></label>
-    <label class="check" for="inst"><input id="inst" type="checkbox" checked> mit Urinstinkt</label>
-    <label class="check" for="inseln"><input id="inseln" type="checkbox" checked> getrennte Inseln</label>
-    <button class="btn go" type="submit">Starten</button>
-    <button class="btn" id="bNeuX" type="button">Abbrechen</button>
-    <p class="hint">Gleiche Startnummer ergibt exakt dieselbe Welt und denselben Verlauf. Die jetzige Welt geht verloren, außer du frierst vorher eine Probe ein.</p>
+    <label for="seed">Startnummer <input id="seed" type="number" min="1" max="999999" inputmode="numeric"></label>
+    <button class="knopf voll" type="submit">Neue Welt erschaffen</button>
+    <button class="knopf" id="bNeuX" type="button">Abbrechen</button>
+    <p class="hinweis">Gleiche Startnummer ergibt dieselbe Insel und dieselbe Geschichte, solange du nicht eingreifst. Die jetzige Welt geht verloren.</p>
   </form>
 
-  <section class="kopf" aria-label="Versuch">
-    <div class="titel">
-      <label class="kick" for="vTitel" id="vNr">Versuch</label>
-      <input id="vTitel" type="text" maxlength="80" placeholder="Titel des Versuchs" autocomplete="off">
+  <nav class="reiter" id="reiter" aria-label="Ansicht">
+    <button type="button" data-tab="welt" aria-pressed="true">Welt</button><button type="button" data-tab="chronik" aria-pressed="false">Chronik</button><button type="button" data-tab="versuch" aria-pressed="false" id="tabVersuch" hidden>Versuch</button>
+  </nav>
+
+  <section class="tab" data-tab="welt" aria-label="Welt">
+    <div class="haupt">
+      <div class="karte">
+        <div class="pfad" id="pfad" hidden></div>
+        <canvas id="karte" width="640" height="400" aria-label="Karte der Welt. Eine Siedlung antippen für den Lagebericht."></canvas>
+        <p class="legende" id="legende"></p>
+      </div>
+      <aside class="bericht" id="bericht" aria-live="polite"></aside>
     </div>
-    <div class="vermutung">
-      <label class="kick" for="vVermutung">Vermutung</label>
-      <textarea id="vVermutung" rows="2" maxlength="300" placeholder="Was erwartest du? Zum Beispiel: Bei knappem Futter setzen sich kleinere Wesen durch."></textarea>
+    <div class="zeit">
+      <h3>Zeitalter</h3>
+      <div class="leiste" id="leiste"></div>
+    </div>
+    <div class="ticker" id="ticker"></div>
+  </section>
+
+  <section class="tab" data-tab="chronik" aria-label="Chronik" hidden>
+    <div class="chronik">
+      <div class="buch">
+        <h1>Die Geschichte der Insel</h1>
+        <p class="unter">Alles hier ist von selbst passiert. Niemand hat es geschrieben, die Welt hat es erlebt.</p>
+        <div class="jetzt" id="jetzt"></div>
+        <ol class="eintraege" id="eintraege"></ol>
+        <button class="knopf" id="bMehr" type="button">Ältere Einträge zeigen</button>
+      </div>
+      <aside class="seitlich">
+        <h3>Menschen je Volk</h3>
+        <canvas id="kurve" width="672" height="300" aria-label="Zahl der Menschen je Volk über die Jahre"></canvas>
+        <p class="legende" id="kurveLeg"></p>
+        <h3>Was die Welt weiß</h3>
+        <p id="wissen"></p>
+        <p class="hinweis" id="verloren"></p>
+      </aside>
     </div>
   </section>
 
-  <div class="kpis" id="kpis" aria-label="Kennzahlen der Versuchswelt"></div>
-
-  <div class="main">
-    <div class="views">
-      <div class="pair">
-        <figure class="welt a">
-          <canvas id="worldA" width="256" height="160" aria-label="Versuchswelt. Wesen antippen zum Beobachten, freie Fläche antippen zum Beerenstreuen."></canvas>
-          <figcaption><b>Abb. 1.</b> Versuchswelt, <span id="capA"></span>. Punkte: Wesen in der Farbe ihrer Art, der Strich zeigt die Blickrichtung. Roter Ring: Jäger. Kreuze: Pflanzen, die Punkte daneben sind Beeren in der Farbe der Pflanze, von Violett bis Orange. Flächen: Wiese hell, Wald grünlich gepunktet, Sumpf bläulich gestrichelt, Wüste warm, Fels grau schraffiert. Norden ist kalt, Süden warm.</figcaption>
-        </figure>
-        <figure class="welt b" id="figB" hidden>
-          <canvas id="worldB" width="256" height="160" aria-label="Kontrollwelt. Wesen antippen zum Beobachten."></canvas>
-          <figcaption><b>Abb. 1b.</b> Kontrollwelt. Sie läuft unverändert weiter.</figcaption>
-        </figure>
+  <section class="tab" data-tab="versuch" aria-label="Versuch" hidden>
+    <div class="vkopf">
+      <div class="vfrage">
+        <label class="kick" for="vFrage">Deine Frage</label>
+        <input id="vFrage" type="text" maxlength="140" placeholder="Was passiert, wenn …?" autocomplete="off">
       </div>
-      <p class="status" id="msg">Wesen antippen: beobachten. Freie Fläche im Versuch antippen: Beeren streuen.</p>
+      <div class="eingriff">
+        <div class="kick">Deine Eingriffe</div>
+        <div id="vEingriffe"></div>
+      </div>
     </div>
-
-    <div class="insp">
-      <section class="tab" data-tab="daten" aria-labelledby="hD">
-        <h2 id="hD">Auswertung</h2>
-        <label class="pick" for="metric">Messgröße
-          <select id="metric">
-            <option value="wesen">Wesen</option><option value="jaeger">Jäger</option><option value="arten">Arten</option><option value="koennen">Testkammer: Futtersuche</option><option value="flucht">Testkammer: Flucht</option><option value="hindernis">Testkammer: Hindernis</option>
-            <option value="groesse">Ø Größe</option><option value="tempo">Ø Tempo</option><option value="sicht">Ø Sicht</option><option value="lebensdauer">Ø Lebensdauer</option>
-            <option value="fleischanteil">Ø Fleischanteil</option><option value="gehirn">Ø Gehirnzellen</option><option value="lernen">Ø Lernfähigkeit</option><option value="getragen">Beeren getragen</option><option value="pflanzen">Pflanzen</option><option value="gift">Ø Gift der Pflanzen</option><option value="entgiftung">Ø Entgiftung</option><option value="waerme">Ø Wärmevorliebe</option><option value="verdurstet">Verdurstet</option>
-          </select>
-        </label>
-        <figure class="fig">
-          <canvas id="chart" width="672" height="300" aria-label="Verlauf der gewählten Messgröße"></canvas>
-          <figcaption><b>Abb. 2.</b> <span id="capChart">Wesen</span> über die Zeit in Tagen. <span id="chartLegend"></span></figcaption>
-        </figure>
-        <figure class="fig">
-          <figcaption><b>Tab. 1.</b> Stand an Tag <span id="capTab">1</span>.</figcaption>
-          <table class="cmp" id="cmp"></table>
-        </figure>
-        <div class="rules"><span>Veränderung</span><div class="meter"><i class="e" id="nov" style="width:0%"></i></div><span id="novT" class="sub"></span></div>
-        <figure class="fig">
-          <canvas id="band" width="672" height="56" aria-label="Artenband: jedes Wesen ein Strich, geordnet nach Farbe"></canvas>
-          <figcaption><b>Abb. 3.</b> Artenband. Jedes Wesen ein Strich, geordnet nach Farbe. Lücken trennen Arten, rote Köpfe sind Jäger.</figcaption>
-        </figure>
-        <h3>Größte Sippen</h3>
-        <div class="clans" id="clans"></div>
-        <div class="bar"><button class="btn" id="bCsv" type="button">Messdaten kopieren</button></div>
-        <textarea id="csvOut" hidden readonly rows="4" aria-label="Messdaten als Tabelle"></textarea>
-      </section>
-
-      <section class="tab" data-tab="wesen" aria-labelledby="hW" hidden>
-        <h2 id="hW">Beobachtetes Wesen</h2>
-        <div id="card"></div>
-        <div class="bar" id="cardBtns" hidden>
-          <button class="btn small" id="bAkte" type="button">Akte anlegen</button>
-          <button class="btn small" id="bTest" type="button">In die Testkammer</button>
-        </div>
-        <figure class="fig" id="figBrain">
-          <canvas id="brain" width="672" height="880" aria-label="Gehirn des beobachteten Wesens: links Sinne, rechts Entscheidungen, kräftige Linien sind gerade aktiv"></canvas>
-          <figcaption><b>Abb. 4.</b> Gehirn. Links die Sinne, rechts die Entscheidungen. <span class="legend"><span><i style="border-color:#a3231c"></i>regt an</span><span><i style="border-color:#2a5aa0"></i>bremst</span></span></figcaption>
-        </figure>
-      </section>
-
-      <section class="tab" data-tab="bedingungen" aria-labelledby="hB" hidden>
-        <h2 id="hB">Versuchsbedingungen</h2>
-        <div class="rules">
-          <label for="rRegrow">Beeren wachsen</label><input id="rRegrow" type="range" min="0.25" max="2" step="0.25" value="1"><output id="oRegrow" for="rRegrow">1×</output>
-          <label for="rMut">Mutationen</label><input id="rMut" type="range" min="0" max="3" step="0.25" value="1"><output id="oMut" for="rMut">1×</output>
-          <label for="rCost">Energieverbrauch</label><input id="rCost" type="range" min="0.5" max="2" step="0.25" value="1"><output id="oCost" for="rCost">1×</output>
-        </div>
-        <div class="checks">
-          <label class="check" for="rHunt"><input id="rHunt" type="checkbox" checked> Angriffe möglich</label>
-          <label class="check" for="rSex"><input id="rSex" type="checkbox" checked> Zwei Eltern</label>
-          <label class="check" for="rLearn"><input id="rLearn" type="checkbox" checked> Lernen im Leben</label>
-          <label class="check" for="rSeasons"><input id="rSeasons" type="checkbox" checked> Jahreszeiten</label>
-          <label class="check" for="rWeather"><input id="rWeather" type="checkbox" checked> Wetter</label>
-          <label class="check" for="rKata"><input id="rKata" type="checkbox" checked> Zufällige Katastrophen</label>
-          <label class="check" for="rHab"><input id="rHab" type="checkbox" checked> Lebensräume</label>
-          <label class="check" for="rKlima"><input id="rKlima" type="checkbox" checked> Temperatur</label>
-          <label class="check" for="rWasser"><input id="rWasser" type="checkbox" checked> Durst</label>
-          <label class="check" for="rPfl"><input id="rPfl" type="checkbox" checked> Pflanzen-Evolution</label>
-        </div>
-        <h3>Ereignis auslösen</h3>
-        <div class="bar" id="kata">
-          <button class="btn small" type="button" data-k="feuer">Feuer</button><button class="btn small" type="button" data-k="seuche">Seuche</button><button class="btn small" type="button" data-k="kaelte">Kälte</button><button class="btn small" type="button" data-k="duerre">Dürre</button><button class="btn small" type="button" data-k="meteor">Meteor</button><button class="btn small" type="button" data-k="bruecke">Landbrücke</button>
-        </div>
-        <p class="hint">Alles hier gilt nur für die Versuchswelt. Zweige vorher eine Kontrollwelt ab, dann siehst du den Unterschied.</p>
-      </section>
-
-      <section class="tab" data-tab="reihe" aria-labelledby="hR" hidden>
-        <h2 id="hR">Versuchsreihe</h2>
-        <p class="hint">Prüft die jetzigen Versuchsbedingungen gegen die Standardbedingungen, mit mehreren frischen Welten ohne Bild. So trennst du Wirkung von Zufall.</p>
-        <div class="bar">
-          <label class="pick" for="sReps">Welten <select id="sReps"><option>3</option><option selected>5</option><option>8</option></select></label>
-          <label class="pick" for="sTage">Tage <select id="sTage"><option>60</option><option selected>120</option><option>240</option></select></label>
-        </div>
-        <div class="bar"><button class="btn" id="bSeries" type="button">Versuchsreihe starten</button></div>
-        <p class="hint" id="serMsg"></p>
-        <table class="cmp" id="serTab"></table>
-      </section>
-
-      <section class="tab" data-tab="akten" aria-labelledby="hA" hidden>
-        <h2 id="hA">Akten</h2>
-        <ul class="list" id="akten"></ul>
-      </section>
-
-      <section class="tab" data-tab="proben" aria-labelledby="hP" hidden>
-        <h2 id="hP">Eingefrorene Proben</h2>
-        <ul class="list" id="proben"></ul>
-        <h3>Automatische Zwischenstände</h3>
-        <ul class="list" id="auto"></ul>
-      </section>
-
-      <section class="tab" data-tab="anleitung" aria-labelledby="hH" hidden>
-        <h2 id="hH">So läuft ein Versuch</h2>
-        <ol class="steps">
-          <li><b>Welt einlaufen lassen.</b> Stell das Tempo auf Max und warte, bis die Zahl der Wesen einigermaßen stabil ist, etwa 20 bis 30 Tage.</li>
-          <li><b>Frage aufschreiben.</b> Gib dem Versuch oben einen Titel und trag deine Vermutung ein. So weißt du später, was du erwartet hast.</li>
-          <li><b>Kontrollwelt abzweigen.</b> Ab diesem Moment gibt es zwei identische Welten. Die Kontrolle bleibt unberührt.</li>
-          <li><b>Genau eine Sache ändern.</b> Unter „Bedingungen“ einen Regler verstellen, einen Schalter umlegen oder ein Ereignis auslösen. Das gilt nur für den Versuch.</li>
-          <li><b>Laufen lassen und vergleichen.</b> Abb. 2 zeigt beide Kurven, Tab. 1 beide Stände. Rot ist der Versuch, gestrichelt die Kontrolle.</li>
-          <li><b>Zufall ausschließen.</b> Eine einzelne Welt kann Glück oder Pech haben. Die „Versuchsreihe“ wiederholt denselben Versuch mit mehreren frischen Welten und sagt je Messgröße, ob der Unterschied deutlich ist.</li>
-          <li><b>Festhalten.</b> „Probe einfrieren“ sichert den Stand, „Messdaten kopieren“ gibt dir die Zahlen als Tabelle.</li>
-        </ol>
-        <h3>Gut zu wissen</h3>
-        <p class="hint">Gleiche Startnummer und gleiche Bedingungen ergeben immer exakt denselben Verlauf. Unter „Proben“ kannst du zu einem früheren Stand zurück und von dort etwas anderes ausprobieren. Die Testkammer prüft einzelne Wesen in einer genormten Aufgabe, damit du Können über Generationen vergleichen kannst.</p>
-      </section>
-
-      <section class="tab" data-tab="chronik" aria-labelledby="hC" hidden>
-        <h2 id="hC">Protokoll der Versuchswelt</h2>
-        <ul class="list log" id="log"></ul>
-      </section>
+    <div class="paar">
+      <figure class="welt a"><figcaption><b>Mit Eingriff</b></figcaption><canvas id="karteA" width="640" height="400" aria-label="Versuchswelt"></canvas><div class="zahlen" id="zA"></div></figure>
+      <figure class="welt b"><figcaption><b>Kontrolle</b> ohne Eingriff</figcaption><canvas id="karteB" width="640" height="400" aria-label="Kontrollwelt"></canvas><div class="zahlen" id="zB"></div></figure>
     </div>
-  </div>
-</main>
+    <div class="vgl">
+      <div>
+        <h3>Wann wurde was erfunden</h3>
+        <table class="tab2" id="vErf"></table>
+      </div>
+      <div>
+        <h3>Zwischenstand</h3>
+        <p class="satz" id="vSatz"></p>
+        <p class="hinweis">Eingriffe im Lagebericht wirken nur in der Versuchswelt. Die Kontrolle läuft ohne sie weiter, so siehst du, was dein Eingriff verändert.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="fuss"><a href="evolution/">Zum alten Evolutions-Labor</a></footer>
 </div>
-<script src="src/sim.js"></script>
-<script src="src/view.js"></script>
-<script src="src/lab.js"></script>
+<script src="src/welt.js"></script>
+<script src="src/karte.js"></script>
+<script src="src/app.js"></script>
 </body>
 </html>
