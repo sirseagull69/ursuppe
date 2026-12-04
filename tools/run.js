@@ -2,7 +2,8 @@
    Jede Wiederholung nimmt eine andere Startnummer. Bis --ab laufen beide Welten identisch, dann wird im Versuch die Bedingung geändert.
 
    Beispiel:  node tools/run.js --tage 150 --ab 30 --wiederholungen 5 --set regrow=0.5
-   Bedingungen: regrow (Beeren wachsen), mut (Mutationen), cost (Energieverbrauch), hunt (true/false)
+   Bedingungen (Zahl): regrow (Beeren wachsen), mut (Mutationen), cost (Energieverbrauch)
+   Bedingungen (true/false): hunt (Angriffe), sex (zwei Eltern), learn (Lernen), seasons (Jahreszeiten), weather (Wetter), kata (Katastrophen)
    Die Messreihen landen als CSV in out/. */
 const fs=require('fs'),path=require('path'),U=require('../src/sim.js');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d};
@@ -11,7 +12,7 @@ const sets=[];process.argv.forEach((a,i)=>{if(a==='--set'){const[k,v]=process.ar
 if(!sets.length){console.log('Keine Bedingung geändert. Gib z. B. --set regrow=0.5 an. Aufruf siehe Kopf dieser Datei.');process.exit(1)}
 const out=path.join(__dirname,'..','out');fs.mkdirSync(out,{recursive:true});
 const run=(w,bisTag)=>{while(w.stats().day<bisTag)w.step(1/30)};
-const keys=[['Wesen',s=>s.n],['Jäger',s=>s.carn],['Größe',s=>s.avg.size],['Tempo',s=>s.avg.speed],['Sicht',s=>s.avg.sight],['Lebensdauer',s=>s.avg.life],['Fleischanteil',s=>s.avg.diet],['Gehirnzellen',s=>s.avg.h]];
+const keys=[['Wesen',s=>s.n],['Arten',s=>s.arten],['Jäger',s=>s.carn],['Futtersuche',s=>s.koennen],['Flucht',s=>s.flucht],['Hindernis',s=>s.hindernis],['Lernfähigkeit',s=>s.avg.lern],['Größe',s=>s.avg.size],['Tempo',s=>s.avg.speed],['Sicht',s=>s.avg.sight],['Lebensdauer',s=>s.avg.life],['Fleischanteil',s=>s.avg.diet],['Gehirnzellen',s=>s.avg.h]];
 const sumV=keys.map(()=>[]),sumK=keys.map(()=>[]);
 console.log(`Versuch: ${sets.map(s=>s.join('=')).join(', ')} ab Tag ${ab}, Messung an Tag ${tage}, ${reps} Wiederholungen\n`);
 for(let r=0;r<reps;r++){
